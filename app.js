@@ -1,0 +1,268 @@
+(function () {
+  'use strict';
+
+  var DATA = window.KGD_DATA || [];
+  var POS = { n: 'اسم', v: 'فعل', adj: 'صفة', adv: 'ظرف', prep: 'حرف جر', pron: 'ضمير', conj: 'حرف ربط', det: 'أداة', num: 'عدد', interj: 'تعبير', part: 'أداة', pn: 'علم' };
+  var AR = /[\u0600-\u06FF]/;
+
+  var state = { q: '', dir: 'en', src: 'all', sec: 'all', limit: 40, open: {}, speaking: '' };
+
+  function normEn(s) {
+    return s.toLowerCase().replace(/[^a-z0-9'\- ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function normAr(s) {
+    return s.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+  }
+  function distance(a, b) {
+    if (a === b) return 0;
+    var m = a.length, n = b.length, prev = [], i, j, cur, cost;
+    if (!m) return n;
+    if (!n) return m;
+    for (j = 0; j <= n; j += 1) prev[j] = j;
+    for (i = 1; i <= m; i += 1) {
+      cur = [i];
+      for (j = 1; j <= n; j += 1) {
+        cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+      }
+      prev = cur;
+    }
+    return prev[n];
+  }
+
+  var voiceOk = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+  var hintTimer = null;
+
+  function speak(text, key) {
+    if (!voiceOk) { document.getElementById('hint').style.display = 'block'; return; }
+    var synth = window.speechSynthesis;
+    synth.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    var voices = synth.getVoices ? synth.getVoices() : [];
+    var voice = null, i;
+    for (i = 0; i < voices.length; i += 1) { if (/en[-_]GB/i.test(voices[i].lang)) { voice = voices[i]; break; } }
+    if (!voice) { for (i = 0; i < voices.length; i += 1) { if (/^en/i.test(voices[i].lang)) { voice = voices[i]; break; } } }
+    if (voice) u.voice = voice;
+    u.lang = voice ? voice.lang : 'en-GB';
+    u.rate = 0.82;
+    var started = false;
+    u.onstart = function () { started = true; state.speaking = key; paintSpeaking(); };
+    u.onend = function () { if (state.speaking === key) { state.speaking = ''; paintSpeaking(); } };
+    u.onerror = u.onend;
+    synth.speak(u);
+    if (hintTimer) clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () { if (!started) document.getElementById('hint').style.display = 'block'; }, 1400);
+  }
+
+  function paintSpeaking() {
+    var nodes = document.querySelectorAll('[data-speak]');
+    for (var i = 0; i < nodes.length; i += 1) {
+      if (nodes[i].getAttribute('data-speak') === state.speaking) nodes[i].classList.add('on');
+      else nodes[i].classList.remove('on');
+    }
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function filtered() {
+    var base = DATA;
+    var q = state.q.trim();
+    if (!q) return [];
+    var isAr = AR.test(q);
+    var enQ = normEn(q);
+    var arQ = isAr ? normAr(q) : '';
+    var scored = base.map(function (e) {
+      var w = normEn(e.w), ar = normAr(e.ar), enScore = 0, arScore = 0;
+      if (enQ) {
+        if (w === enQ) enScore = 100;
+        else if (w.indexOf(enQ) === 0) enScore = 85;
+        else if (w.indexOf(enQ) !== -1) enScore = 65;
+        else if (e.syn.some(function (s) { return normEn(s).indexOf(enQ) === 0; })) enScore = 45;
+        else if (e.syn.some(function (s) { return normEn(s).indexOf(enQ) !== -1; })) enScore = 35;
+      }
+      if (arQ) {
+        if (ar === arQ) arScore = 100;
+        else if (ar.indexOf(arQ) !== -1) arScore = 85;
+        else if (e.antar && normAr(e.antar).indexOf(arQ) !== -1) arScore = 50;
+      }
+      var primary = isAr ? arScore : enScore;
+      var secondary = isAr ? enScore : arScore;
+      var score = primary > 0 ? primary : secondary > 0 ? Math.round(secondary * 0.8) : 0;
+      return { e: e, score: score };
+    });
+    scored = scored.filter(function (x) { return x.score > 0; });
+    scored.sort(function (a, b) { return b.score - a.score || (a.e.w < b.e.w ? -1 : a.e.w > b.e.w ? 1 : 0); });
+    return scored.map(function (x) { return x.e; });
+  }
+
+  function suggestions(rows) {
+    var q = state.q.trim();
+    if (!q || rows.length) return [];
+    var isAr = AR.test(q);
+    var target = isAr ? normAr(q) : normEn(q);
+    if (!target) return [];
+    var head = target.slice(0, 2);
+    return DATA.map(function (e) {
+      var hay = isAr ? normAr(e.ar) : normEn(e.w);
+      var d = distance(target, hay);
+      if (head.length > 1 && hay.indexOf(head) === 0) d = Math.min(d, 2);
+      return { e: e, d: d };
+    }).filter(function (x) { return x.d <= 3; })
+      .sort(function (a, b) { return a.d - b.d; })
+      .slice(0, 6)
+      .map(function (x) { return x.e; });
+  }
+
+  var speaker = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor"/><path d="M15.2 8.6a4.4 4.4 0 0 1 0 6.8M17.6 6.2a7.6 7.6 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+
+  function entryHTML(e) {
+    var out = '<div class="entry">';
+    out += '<div class="entry-top"><button type="button" class="say' + (state.speaking === e.w ? ' on' : '') + '" data-speak="' + esc(e.w) + '" data-word="' + esc(e.w) + '">' + speaker + '<span>اسمع الكلمة</span></button>';
+    out += '</div>';
+    if (e.ipa) out += '<div class="line"><span class="ipa">' + esc(e.ipa) + '</span><span class="tag">' + (e.r ? 'نطق مبسط' : 'IPA') + '</span></div>';
+    out += '<div class="line"><span class="key">المعنى</span><span class="val">' + esc(e.ar) + '</span>' + (e.p ? '<span class="tag">' + (POS[e.p] || e.p) + '</span>' : '') + '</div>';
+    if (e.syn && e.syn.length) out += '<div class="line"><span class="key">مرادفات</span><span class="val" dir="ltr">' + esc(e.syn.join(', ')) + '</span></div>';
+    if (e.ant && e.ant.length) out += '<div class="line"><span class="key">مضاد</span><span class="val" dir="ltr">' + esc(e.ant.join(', ')) + '</span>' + (e.antar ? '<span class="antar">' + esc(e.antar) + '</span>' : '') + '</div>';
+    if (e.ex && e.ex.length) {
+      out += '<div class="exs"><span class="key">أمثلة</span>';
+      e.ex.forEach(function (s, i) {
+        out += '<div class="ex"><span>' + esc(s) + '</span>' + (e.xm && e.xm[i] ? '<span class="mine">مثال مكتوب</span>' : '') + '<button type="button" class="play sm' + (state.speaking === s ? ' on' : '') + '" data-speak="' + esc(s) + '" aria-label="اسمع المثال">' + speaker + '</button></div>';
+      });
+      out += '</div>';
+    }
+    out += '<p class="credit">المصادر: ويكشنري (CC BY-SA) · Tatoeba (CC BY)</p>';
+    out += '</div>';
+    return out;
+  }
+
+  function rowHTML(e) {
+    var open = !!state.open[e.w];
+    var h = '<li class="row"><div class="rowline">';
+    h += '<button type="button" class="wordbtn" data-toggle="' + esc(e.w) + '" aria-expanded="' + open + '"><span class="en">' + esc(e.w) + '</span><span class="ar">' + esc(e.ar) + '</span>' + (e.ipa ? '<span class="rowipa" dir="ltr">' + esc(e.ipa) + '</span>' : '') + (e.def ? '<span class="rowdef" dir="ltr">' + esc(e.def) + '</span>' : '') + '</button>';
+    h += '<button type="button" class="play' + (state.speaking === e.w ? ' on' : '') + '" data-speak="' + esc(e.w) + '" aria-label="اسمع نطق ' + esc(e.w) + '">' + speaker + '</button>';
+    h += '<span class="chev' + (open ? ' open' : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+    h += '</div>';
+    if (open) h += entryHTML(e);
+    h += '</li>';
+    return h;
+  }
+
+  function renderList() {
+    var rows = filtered();
+    var shown = rows.slice(0, state.limit);
+    var list = document.getElementById('list');
+    if (!state.q.trim()) { list.innerHTML = ''; return; }
+    if (!rows.length) {
+      var sug = suggestions(rows);
+      var html = '<div class="empty"><p style="margin:0 0 12px">مفيش «' + esc(state.q.trim()) + '» في القاموس.</p>';
+      if (sug.length) {
+        html += '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span class="key">يمكن تقصد</span>';
+        sug.forEach(function (s) {
+          html += '<button type="button" style="border:1px solid #dde2e9;background:#fff;border-radius:999px;padding:8px 12px;font:inherit;font-size:13.5px;color:#0e2a47;cursor:pointer" data-suggest="' + esc(s.w) + '"><span dir="ltr">' + esc(s.w) + '</span> · ' + esc(s.ar) + '</button>';
+        });
+        html += '</div>';
+      }
+      html += '</div>';
+      list.innerHTML = html;
+      return;
+    }
+    var out = '<ul class="list">';
+    for (var i = 0; i < shown.length; i += 1) out += rowHTML(shown[i]);
+    out += '</ul>';
+    if (rows.length > shown.length) {
+      out += '<button type="button" class="more" id="more">اعرض كلمات أكتر</button>';
+    }
+    list.innerHTML = out;
+  }
+
+  function shell() {
+    var html = '';
+    html += '<div class="hero"><h1 class="title">Mr Mohamed Said <span>Dictionary</span></h1>';
+    html += '<p class="title-ar">قاموس مستر محمد سعيد الناطق</p></div>';
+
+    html += '<div class="search"><div class="field"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+    html += '<input id="q" type="search" placeholder="اكتب كلمة إنجليزي أو عربي" aria-label="ابحث عن كلمة" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" />';
+    html += '<button type="button" class="clear" id="clear" aria-label="امسح البحث">×</button></div>';
+
+    html += '<p class="hint" id="hint">مش سامع صوت؟ تأكد إن صوت الجهاز مفتوح، أو جرّب تفتح التطبيق في Chrome.</p></div>';
+
+    html += '<div id="list"></div>';
+
+    html += '<div class="foot">';
+    html += '</div>';
+
+    document.getElementById('app').innerHTML = html;
+  }
+
+  function setActive(sel, attr, value) {
+    var nodes = document.querySelectorAll(sel);
+    for (var i = 0; i < nodes.length; i += 1) {
+      if (nodes[i].getAttribute(attr) === value) nodes[i].classList.add('on');
+      else nodes[i].classList.remove('on');
+    }
+  }
+
+  function init() {
+    shell();
+    var q = document.getElementById('q');
+    var clear = document.getElementById('clear');
+
+    q.addEventListener('input', function () {
+      state.q = q.value;
+      state.limit = 40;
+      clear.classList.toggle('on', q.value.length > 0);
+      renderList();
+    });
+
+    clear.addEventListener('click', function () {
+      q.value = '';
+      state.q = '';
+      state.limit = 40;
+      clear.classList.remove('on');
+      renderList();
+      q.focus();
+    });
+
+    document.getElementById('app').addEventListener('click', function (ev) {
+      var t = ev.target;
+      while (t && t !== document.body && !t.getAttribute) t = t.parentNode;
+      if (!t || !t.getAttribute) return;
+
+      var tog = t.getAttribute('data-toggle');
+      if (tog) {
+        if (state.open[tog]) delete state.open[tog]; else state.open[tog] = true;
+        renderList();
+        return;
+      }
+      var spk = t.getAttribute('data-speak');
+      if (spk) {
+        speak(spk, spk);
+        return;
+      }
+      var sug = t.getAttribute('data-suggest');
+      if (sug) {
+        q.value = sug; state.q = sug; state.limit = 40;
+        clear.classList.add('on');
+        renderList();
+        return;
+      }
+      if (t.id === 'more') {
+        state.limit += 60;
+        renderList();
+      }
+    });
+
+    renderList();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
