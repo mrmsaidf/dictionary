@@ -125,6 +125,14 @@
     out += '<div class="line"><span class="key">المعنى</span><span class="val">' + esc(e.ar) + '</span>' + (e.p ? '<span class="tag">' + (POS[e.p] || e.p) + '</span>' : '') + '</div>';
     if (e.syn && e.syn.length) out += '<div class="line"><span class="key">مرادفات</span><span class="val" dir="ltr">' + esc(e.syn.join(', ')) + '</span></div>';
     if (e.ant && e.ant.length) out += '<div class="line"><span class="key">مضاد</span><span class="val" dir="ltr">' + esc(e.ant.join(', ')) + '</span>' + (e.antar ? '<span class="antar">' + esc(e.antar) + '</span>' : '') + '</div>';
+    if (e.pre && e.pre.length) {
+      out += '<div class="cols"><span class="key">مع حرف الجر</span>';
+      e.pre.forEach(function (c) {
+        out += '<div class="col"><span dir="ltr">' + esc(c.p) + '</span>' + (c.ar ? '<span class="colar">' + esc(c.ar) + '</span>' : '') + '</div>';
+      });
+      out += '</div>';
+    }
+    if (e.der && e.der.length) out += '<div class="line"><span class="key">مشتقات</span><span class="val" dir="ltr">' + esc(e.der.join(', ')) + '</span></div>';
     if (e.col && e.col.length) {
       out += '<div class="cols"><span class="key">تعبيرات</span>';
       e.col.forEach(function (c) {
