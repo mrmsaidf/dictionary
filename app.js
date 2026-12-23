@@ -123,7 +123,7 @@
     out += '<div class="entry-top"><button type="button" class="say' + (state.speaking === e.w ? ' on' : '') + '" data-speak="' + esc(e.w) + '" data-word="' + esc(e.w) + '">' + speaker + '<span>اسمع الكلمة</span></button>';
     out += '</div>';
     if (e.ipa) out += '<div class="line"><span class="ipa">' + esc(e.ipa) + '</span><span class="tag">' + (e.r ? 'نطق مبسط' : 'IPA') + '</span></div>';
-    out += '<div class="line"><span class="key">المعنى</span><span class="val">' + esc(e.ar) + '</span>' + (e.p ? '<span class="tag">' + (POS[e.p] || e.p) + '</span>' : '') + '</div>';
+    out += '<div class="line"><span class="key">المعنى</span><span class="val">' + esc(e.ar) + '</span>' + (e.p && !e.k ? '<span class="tag">' + (POS[e.p] || e.p) + '</span>' : '') + '</div>';
     if (e.dem) out += '<div class="line"><span class="key">النسبة</span><span class="val" dir="auto">' + esc(e.dem) + '</span></div>';
     if (e.xr && e.xr.length) {
       out += '<div class="line"><span class="key">قارن مع</span><span class="val">';
