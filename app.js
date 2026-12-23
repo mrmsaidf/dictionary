@@ -4,6 +4,7 @@
   var DATA = window.KGD_DATA || [];
   var POS = { n: 'اسم', v: 'فعل', adj: 'صفة', adv: 'ظرف', prep: 'حرف جر', pron: 'ضمير', conj: 'حرف ربط', det: 'أداة', num: 'عدد', interj: 'تعبير', part: 'أداة', pn: 'علم' };
   var AR = /[\u0600-\u06FF]/;
+  var KIND = { phr: 'عبارة', pair: 'كلمتان', name: 'اسم علم' };
 
   var state = { q: '', dir: 'en', src: 'all', sec: 'all', limit: 40, open: {}, speaking: '' };
 
@@ -123,6 +124,22 @@
     out += '</div>';
     if (e.ipa) out += '<div class="line"><span class="ipa">' + esc(e.ipa) + '</span><span class="tag">' + (e.r ? 'نطق مبسط' : 'IPA') + '</span></div>';
     out += '<div class="line"><span class="key">المعنى</span><span class="val">' + esc(e.ar) + '</span>' + (e.p ? '<span class="tag">' + (POS[e.p] || e.p) + '</span>' : '') + '</div>';
+    if (e.dem) out += '<div class="line"><span class="key">النسبة</span><span class="val" dir="auto">' + esc(e.dem) + '</span></div>';
+    if (e.xr && e.xr.length) {
+      out += '<div class="line"><span class="key">قارن مع</span><span class="val">';
+      e.xr.forEach(function (x) {
+        out += '<button type="button" class="xr" data-suggest="' + esc(x) + '" dir="ltr">' + esc(x) + '</button>';
+      });
+      out += '</span></div>';
+    }
+    if (e.nt && (e.nt.c || e.nt.pat || e.nt.reg || e.nt.err)) {
+      out += '<div class="cols notes"><span class="key">الاستخدام</span>';
+      if (e.nt.c) out += '<div class="col"><span class="notel">العدّ</span><span class="notev" dir="auto">' + esc(e.nt.c) + '</span></div>';
+      if (e.nt.pat) out += '<div class="col"><span class="notel">التركيب</span><span class="notev" dir="ltr">' + esc(e.nt.pat) + '</span></div>';
+      if (e.nt.reg) out += '<div class="col"><span class="notel">المستوى</span><span class="notev" dir="auto">' + esc(e.nt.reg) + '</span></div>';
+      if (e.nt.err) out += '<div class="col"><span class="notel">خطأ شائع</span><span class="notev" dir="auto">' + esc(e.nt.err) + '</span></div>';
+      out += '</div>';
+    }
     if (e.syn && e.syn.length) out += '<div class="line"><span class="key">مرادفات</span><span class="val" dir="ltr">' + esc(e.syn.join(', ')) + '</span></div>';
     if (e.ant && e.ant.length) out += '<div class="line"><span class="key">مضاد</span><span class="val" dir="ltr">' + esc(e.ant.join(', ')) + '</span>' + (e.antar ? '<span class="antar">' + esc(e.antar) + '</span>' : '') + '</div>';
     if (e.pre && e.pre.length) {
@@ -155,7 +172,7 @@
   function rowHTML(e) {
     var open = !!state.open[e.w];
     var h = '<li class="row"><div class="rowline">';
-    h += '<button type="button" class="wordbtn" data-toggle="' + esc(e.w) + '" aria-expanded="' + open + '"><span class="en">' + esc(e.w) + '</span><span class="ar">' + esc(e.ar) + '</span>' + (e.ipa ? '<span class="rowipa" dir="ltr">' + esc(e.ipa) + '</span>' : '') + (e.def ? '<span class="rowdef" dir="ltr">' + esc(e.def) + '</span>' : '') + '</button>';
+    h += '<button type="button" class="wordbtn" data-toggle="' + esc(e.w) + '" aria-expanded="' + open + '"><span class="en">' + esc(e.w) + '</span><span class="ar">' + esc(e.ar) + '</span>' + (e.k && KIND[e.k] ? '<span class="kind">' + KIND[e.k] + '</span>' : '') + (e.ipa ? '<span class="rowipa" dir="ltr">' + esc(e.ipa) + '</span>' : '') + (e.def ? '<span class="rowdef" dir="ltr">' + esc(e.def) + '</span>' : '') + '</button>';
     h += '<button type="button" class="play' + (state.speaking === e.w ? ' on' : '') + '" data-speak="' + esc(e.w) + '" aria-label="اسمع نطق ' + esc(e.w) + '">' + speaker + '</button>';
     h += '<span class="chev' + (open ? ' open' : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
     h += '</div>';
