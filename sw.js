@@ -1,4 +1,4 @@
-const CACHE = 'kgd-v35';
+const CACHE = 'kgd-v36';
 const ASSETS = ['./', './index.html', './app.js', './data.js', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -14,6 +14,20 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  const fresh = url.pathname.endsWith('/data.js') || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
+  if (fresh) {
+    event.respondWith(
+      fetch(req).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
