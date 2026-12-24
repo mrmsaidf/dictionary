@@ -483,7 +483,7 @@
       }
       function call(kind, key) {
         return fetch(BASE + '/' + kind + '/' + NS + '/' + key, { cache: 'no-store' })
-          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (r) { if (r.status === 404) return { value: 0 }; return r.ok ? r.json() : null; })
           .then(function (j) { return j && typeof j.value === 'number' ? j.value : null; })
           .catch(function () { return null; });
       }
