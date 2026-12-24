@@ -77,7 +77,7 @@
         paintSpeaking();
       };
       u.onend = finish;
-      u.onerror = finish;
+      u.onerror = function () { finish(); if (!started) showHint(); };
       try { synth.speak(u); } catch (e) { finish(); showHint(); return; }
 
       if (watchTimer) clearTimeout(watchTimer);
