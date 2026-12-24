@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>كلمات مطلوبة · قاموس محمد سعيد</title>
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#eaf3ee" />
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #eaf3ee;
+    color: #0e2a47;
+    font-family: Cairo, system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    padding: 24px 16px 48px;
+  }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  .card {
+    background: #fdf8ec;
+    border: 1px solid #f3ead9;
+    border-radius: 18px;
+    padding: 22px 20px;
+    box-shadow: 0 1px 2px rgba(14,42,71,.06);
+  }
+  h1 { font-size: 21px; margin: 0 0 4px; font-weight: 700; }
+  .sub { margin: 0 0 18px; color: #5a6b7d; font-size: 14px; }
+  .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 13.5px; cursor: pointer;
+    border: 1px solid #dde2e9; background: #fff; color: #0e2a47;
+    border-radius: 999px; padding: 7px 14px;
+  }
+  button:hover { border-color: #0e2a47; }
+  .status { font-size: 13px; color: #5a6b7d; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px 2px; border-bottom: 1px solid #f3ead9;
+  }
+  li:last-child { border-bottom: 0; }
+  .w { font-size: 17px; font-weight: 600; word-break: break-word; }
+  .n {
+    flex: none; min-width: 34px; text-align: center;
+    background: #f6e6c8; color: #8a5a06;
+    border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700;
+  }
+  .empty { color: #5a6b7d; font-size: 14.5px; padding: 10px 0 4px; }
+  .back { display: inline-block; margin-top: 18px; color: #0e2a47; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>كلمات مطلوبة</h1>
+    <p class="sub">الكلمات اللي حد دوّر عليها ومكانتش في القاموس. الرقم جنب كل كلمة هو عدد المرات اللي اتطلبت فيها.</p>
+    <div class="toolbar">
+      <button type="button" id="reload">حدّث</button>
+      <span class="status" id="status"></span>
+    </div>
+    <div id="out"><p class="empty">بنجيب الكلمات…</p></div>
+    <a class="back" href="./">رجوع للقاموس</a>
+  </div>
+</div>
+<script>
+(function () {
+  var SHEET_ID = '1h8ICz6hs3GdGL0AqRDW8qenmXj0vl5_Te0nPTap6Nhg';
+  var SHEET_NAME = 'Form_Responses';
+  var CSV_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(SHEET_NAME);
+  var out = document.getElementById('out');
+  var status = document.getElementById('status');
+
+  function parseCSV(text) {
+    var rows = [], row = [], cur = '', q = false, i = 0, ch;
+    for (i = 0; i < text.length; i += 1) {
+      ch = text[i];
+      if (q) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { cur += '"'; i += 1; }
+          else q = false;
+        } else cur += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cur); cur = ''; }
+      else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+      else if (ch !== '\r') cur += ch;
+    }
+    if (cur.length || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function render(text) {
+    var rows = parseCSV(text || '');
+    if (!rows.length) return show('مفيش ردود لسه.');
+    var head = rows[0].map(function (c) { return c.trim(); });
+    var col = head.indexOf('الكلمة');
+    if (col < 0) col = head.length - 1;
+    var seen = {}, list = [], order = 0;
+    for (var i = 1; i < rows.length; i += 1) {
+      var raw = (rows[i][col] || '').trim();
+      if (!raw) continue;
+      var key = raw.toLowerCase();
+      if (!seen[key]) { seen[key] = { word: raw, n: 0, last: order++ }; list.push(seen[key]); }
+      seen[key].n += 1;
+      seen[key].last = order++;
+    }
+    if (!list.length) return show('مفيش كلمات متبلّغ عنها لسه.');
+    list.sort(function (a, b) { return b.n - a.n || b.last - a.last; });
+    var html = '<ul>';
+    for (var j = 0; j < list.length; j += 1) {
+      html += '<li><span class="w" dir="auto">' + esc(list[j].word) + '</span><span class="n">' + list[j].n + '</span></li>';
+    }
+    html += '</ul>';
+    out.innerHTML = html;
+    status.textContent = 'آخر تحديث: ' + new Date().toLocaleString('ar-EG');
+  }
+
+  function show(msg) {
+    out.innerHTML = '<p class="empty">' + esc(msg) + '</p>';
+    status.textContent = '';
+  }
+
+  function load() {
+    status.textContent = 'بنجيب…';
+    fetch(CSV_URL + '&t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(render)
+      .catch(function () { show('مش قادر أجيب الردود دلوقتي. جرّب تاني.'); });
+  }
+
+  document.getElementById('reload').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>
