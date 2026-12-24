@@ -347,6 +347,10 @@
       }
       html += '</div>';
       list.innerHTML = html;
+      var rw0 = document.getElementById('reportwrap');
+      if (rw0) rw0.hidden = !(REPORT_URL && state.q && state.q.trim());
+      var rb0 = document.getElementById('report-word');
+      if (rb0) { rb0.textContent = 'أبلغ عن الكلمة دي'; rb0.disabled = false; }
       return;
     }
     var out = '<ul class="list">';
