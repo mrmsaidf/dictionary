@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mrmsaidf.dictionary",
+      "sha256_cert_fingerprints": ["7A:D4:6A:F3:99:FB:D9:F3:B2:BB:53:65:D3:6D:D5:25:3B:26:62:4A:78:28:5B:5E:65:FB:85:62:35:CE:EE:CE"]
+    }
+  }
+]

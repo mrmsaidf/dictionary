@@ -287,6 +287,7 @@
 
     html += '<div class="install" id="install" hidden>';
     html += '<button type="button" class="install-btn" id="install-btn" hidden>ثبّت التطبيق على جهازك</button>';
+    html += '<a class="install-apk" id="install-apk" href="dictionary.apk" download hidden>انقر للتثبيت (تحميل التطبيق)</a>';
     html += '<p class="install-steps" id="install-steps">للتثبيت: على أندرويد من Chrome اضغط قائمة ⋮ ثم «تثبيت التطبيق». على الآيفون من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>';
     html += '</div>';
     html += '<div class="foot">';
@@ -371,6 +372,13 @@
       if (dismissed) return;
       box.hidden = false;
 
+      var apk = document.getElementById('install-apk');
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (apk && !isIOS) {
+        fetch('dictionary.apk', { method: 'HEAD' }).then(function (r) {
+          if (r && r.ok) { apk.hidden = false; }
+        }).catch(function () {});
+      }
       var prompt = null;
       window.addEventListener('beforeinstallprompt', function (ev) {
         ev.preventDefault();
