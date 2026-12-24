@@ -347,6 +347,8 @@
       }
       html += '</div>';
       list.innerHTML = html;
+      var qq0 = document.getElementById('quiet');
+      if (qq0) qq0.style.display = 'none';
       var rw0 = document.getElementById('reportwrap');
       if (rw0) rw0.hidden = !(REPORT_URL && state.q && state.q.trim());
       var rb0 = document.getElementById('report-word');
@@ -378,9 +380,9 @@
     html += '<a class="irrtile" id="irrtile" href="irregular.html"><span class="irrtile-t">الأفعال الشاذة</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
     html += '<p class="hint" id="hint">مش سامع صوت؟ تأكد إن صوت الجهاز مفتوح، أو جرّب تفتح التطبيق في Chrome.</p></div>';
     html += '<p class="quiet" id="quiet">اكتب كلمة إنجليزي أو عربي</p>';
-    html += '<p class="reportwrap" id="reportwrap" hidden><button type="button" class="reportbtn" id="report-word">أبلغ عن الكلمة دي</button></p>';
-
     html += '<div id="list"></div>';
+
+    html += '<p class="reportwrap" id="reportwrap" hidden><button type="button" class="reportbtn" id="report-word">أبلغ عن الكلمة دي</button></p>';
 
     html += '<div class="install" id="install" hidden>';
     html += '<p class="install-h">ثبت التطبيق على جهازك</p>';
