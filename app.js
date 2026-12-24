@@ -14,6 +14,36 @@
   function normAr(s) {
     return s.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
   }
+  // Candidate dictionary forms for a typed query: plurals, verb endings, and
+  // British/American spelling pairs, so children finds child and favourite finds favorite.
+  function baseForms(q) {
+    var out = [];
+    function add(x) { if (x && x.length > 1 && out.indexOf(x) === -1) out.push(x); }
+    if (/ies$/.test(q)) add(q.slice(0, -3) + 'y');
+    if (/es$/.test(q)) add(q.slice(0, -2));
+    if (/s$/.test(q) && !/ss$/.test(q)) add(q.slice(0, -1));
+    if (/ing$/.test(q)) {
+      var stem = q.slice(0, -3);
+      add(stem); add(stem + 'e');
+      if (stem.length > 2 && stem.charAt(stem.length - 1) === stem.charAt(stem.length - 2)) add(stem.slice(0, -1));
+    }
+    if (/ed$/.test(q)) {
+      var st = q.slice(0, -2);
+      add(st); add(q.slice(0, -1));
+      if (st.length > 2 && st.charAt(st.length - 1) === st.charAt(st.length - 2)) add(st.slice(0, -1));
+    }
+    if (/er$/.test(q)) add(q.slice(0, -2));
+    if (/est$/.test(q)) add(q.slice(0, -3));
+    if (/our/.test(q)) add(q.replace(/our/, 'or'));
+    if (/ise$/.test(q)) add(q.slice(0, -3) + 'ize');
+    if (/isation$/.test(q)) add(q.slice(0, -7) + 'ization');
+    if (/yse$/.test(q)) add(q.slice(0, -3) + 'yze');
+    if (/re$/.test(q)) add(q.slice(0, -2) + 'er');
+    if (/ll/.test(q)) add(q.replace(/ll/g, 'l'));
+    if (/ogue$/.test(q)) add(q.slice(0, -4) + 'og');
+    return out;
+  }
+
   function distance(a, b) {
     if (a === b) return 0;
     var m = a.length, n = b.length, prev = [], i, j, cur, cost;
@@ -142,6 +172,17 @@
         else if (w.indexOf(enQ) !== -1) enScore = 65;
         else if (e.syn.some(function (s) { return normEn(s).indexOf(enQ) === 0; })) enScore = 45;
         else if (e.syn.some(function (s) { return normEn(s).indexOf(enQ) !== -1; })) enScore = 35;
+      }
+      if (enQ && !enScore) {
+        var bases = baseForms(enQ);
+        for (var bi = 0; bi < bases.length; bi++) {
+          if (bases[bi] !== enQ && w === bases[bi]) { enScore = 90; break; }
+        }
+        if (!enScore) {
+          for (var bj = 0; bj < bases.length; bj++) {
+            if (bases[bj] !== enQ && alts.indexOf(bases[bj]) !== -1) { enScore = 88; break; }
+          }
+        }
       }
       if (arQ) {
         if (ar === arQ) arScore = 100;
