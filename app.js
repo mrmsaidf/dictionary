@@ -125,8 +125,11 @@
     var arQ = isAr ? normAr(q) : '';
     var scored = base.map(function (e) {
       var w = normEn(e.w), ar = normAr(e.ar), enScore = 0, arScore = 0;
+      var alts = (e.alt || []).map(normEn);
       if (enQ) {
         if (w === enQ) enScore = 100;
+        else if (alts.indexOf(enQ) !== -1) enScore = 98;
+        else if (alts.some(function (x) { return x.indexOf(enQ) === 0; })) enScore = 80;
         else if (w.indexOf(enQ) === 0) enScore = 85;
         else if (w.indexOf(enQ) !== -1) enScore = 65;
         else if (e.syn.some(function (s) { return normEn(s).indexOf(enQ) === 0; })) enScore = 45;
@@ -172,6 +175,7 @@
     out += '<div class="entry-top"><button type="button" class="say' + (state.speaking === e.w ? ' on' : '') + '" data-speak="' + esc(e.w) + '" data-word="' + esc(e.w) + '">' + speaker + '<span>اسمع الكلمة</span></button>';
     out += '</div>';
     if (e.ipa) out += '<div class="line"><span class="ipa">' + esc(e.ipa) + '</span><span class="tag">' + (e.r ? 'نطق مبسط' : 'IPA') + '</span></div>';
+    if (e.alt && e.alt.length) out += '<div class="line"><span class="key">بريطاني</span><span class="val" dir="ltr">' + esc(e.alt.join(', ')) + '</span></div>';
     out += '<div class="line"><span class="key">المعنى</span><span class="val">' + esc(e.ar) + '</span>' + (e.p && !e.k ? '<span class="tag">' + (POS[e.p] || e.p) + '</span>' : '') + '</div>';
     if (e.dem) out += '<div class="line"><span class="key">النسبة</span><span class="val" dir="auto">' + esc(e.dem) + '</span></div>';
     if (e.xr && e.xr.length) {
