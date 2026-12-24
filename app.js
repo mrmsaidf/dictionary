@@ -209,6 +209,13 @@
       }
       out += '</div>';
     }
+    if (e.nsp && e.nsp.w) {
+      var already = (e.xr || []).some(function (x) { return String(x).toLowerCase() === String(e.nsp.w).toLowerCase(); });
+      out += '<div class="cols notes nsp"><span class="key">فرق قريب</span>';
+      if (!already) out += '<div class="col"><span class="notel">الكلمة القريبة</span><span class="notev" dir="ltr">' + esc(e.nsp.w) + '</span></div>';
+      out += '<div class="col"><span class="notel">الفرق</span><span class="notev" dir="auto">' + esc(e.nsp.note) + '</span></div>';
+      out += '</div>';
+    }
     if (e.ff && e.ff.ar) {
       out += '<div class="cols notes ff"><span class="key">تحذير ترجمة</span>';
       out += '<div class="col"><span class="notel">الفخ</span><span class="notev" dir="auto">' + esc(e.ff.ar) + '</span></div>';
