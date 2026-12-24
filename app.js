@@ -257,7 +257,11 @@
       if (head.length > 1 && hay.indexOf(head) === 0) d = Math.min(d, 2);
       return { e: e, d: d };
     }).filter(function (x) { return x.d <= limit; })
-      .sort(function (a, b) { return a.d - b.d || (a.e.w < b.e.w ? -1 : a.e.w > b.e.w ? 1 : 0); })
+      .sort(function (a, b) {
+        var ad = a.d + (a.e.w.charAt(0) === target.charAt(0) ? 0 : 0.5);
+        var bd = b.d + (b.e.w.charAt(0) === target.charAt(0) ? 0 : 0.5);
+        return ad - bd || (a.e.w < b.e.w ? -1 : a.e.w > b.e.w ? 1 : 0);
+      })
       .slice(0, 3)
       .map(function (x) { return x.e; });
   }
