@@ -164,6 +164,7 @@
       });
       out += '</div>';
     }
+    if (e.v === 'oxf') out += '<p class="verlink"><a href="https://www.oxfordlearnersdictionaries.com/definition/english/' + encodeURIComponent(e.w.toLowerCase().replace(/ /g,'-')) + '" target="_blank" rel="noopener noreferrer">مُدقَّق على أكسفورد</a></p>';
     out += '<p class="credit">المصادر: ويكشنري (CC BY-SA) · Tatoeba (CC BY)</p>';
     out += '</div>';
     return out;
