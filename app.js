@@ -33,26 +33,75 @@
 
   var voiceOk = typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
   var hintTimer = null;
+  var watchTimer = null;
+
+  function pickVoice(synth) {
+    var voices = synth.getVoices ? synth.getVoices() : [];
+    if (!voices || !voices.length) return null;
+    var i;
+    for (i = 0; i < voices.length; i += 1) { if (/en[-_]GB/i.test(voices[i].lang)) return voices[i]; }
+    for (i = 0; i < voices.length; i += 1) { if (/^en/i.test(voices[i].lang)) return voices[i]; }
+    return null;
+  }
+
+  function showHint() {
+    var el = document.getElementById('hint');
+    if (el) el.style.display = 'block';
+  }
 
   function speak(text, key) {
-    if (!voiceOk) { document.getElementById('hint').style.display = 'block'; return; }
+    if (!voiceOk) { showHint(); return; }
     var synth = window.speechSynthesis;
-    synth.cancel();
-    var u = new SpeechSynthesisUtterance(text);
-    var voices = synth.getVoices ? synth.getVoices() : [];
-    var voice = null, i;
-    for (i = 0; i < voices.length; i += 1) { if (/en[-_]GB/i.test(voices[i].lang)) { voice = voices[i]; break; } }
-    if (!voice) { for (i = 0; i < voices.length; i += 1) { if (/^en/i.test(voices[i].lang)) { voice = voices[i]; break; } } }
-    if (voice) u.voice = voice;
-    u.lang = voice ? voice.lang : 'en-GB';
-    u.rate = 0.82;
     var started = false;
-    u.onstart = function () { started = true; state.speaking = key; paintSpeaking(); };
-    u.onend = function () { if (state.speaking === key) { state.speaking = ''; paintSpeaking(); } };
-    u.onerror = u.onend;
-    synth.speak(u);
-    if (hintTimer) clearTimeout(hintTimer);
-    hintTimer = setTimeout(function () { if (!started) document.getElementById('hint').style.display = 'block'; }, 1400);
+    var retried = false;
+    var finished = false;
+
+    function finish() {
+      finished = true;
+      if (watchTimer) { clearTimeout(watchTimer); watchTimer = null; }
+      if (state.speaking === key) { state.speaking = ''; paintSpeaking(); }
+    }
+
+    function utter(useDefaultVoice) {
+      if (finished) return;
+      var u = new SpeechSynthesisUtterance(text);
+      var voice = useDefaultVoice ? null : pickVoice(synth);
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      else { u.lang = 'en-US'; }
+      u.rate = 0.82;
+      u.pitch = 1;
+      u.onstart = function () {
+        started = true;
+        if (watchTimer) { clearTimeout(watchTimer); watchTimer = null; }
+        state.speaking = key;
+        paintSpeaking();
+      };
+      u.onend = finish;
+      u.onerror = finish;
+      try { synth.speak(u); } catch (e) { finish(); showHint(); return; }
+
+      if (watchTimer) clearTimeout(watchTimer);
+      watchTimer = setTimeout(function () {
+        if (started || finished) return;
+        if (!retried) {
+          retried = true;
+          try { synth.cancel(); } catch (e) {}
+          setTimeout(function () { utter(true); }, 140);
+        } else {
+          finish();
+          showHint();
+        }
+      }, 1500);
+    }
+
+    function start() {
+      try { if (synth.paused) synth.resume(); } catch (e) {}
+      utter(false);
+    }
+
+    try { if (synth.paused) synth.resume(); } catch (e) {}
+    if (synth.speaking || synth.pending) { try { synth.cancel(); } catch (e) {} }
+    start();
   }
 
   function paintSpeaking() {
