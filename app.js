@@ -322,6 +322,7 @@
     html += '<input id="q" type="search" placeholder="اكتب كلمة إنجليزي أو عربي" aria-label="ابحث عن كلمة" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" />';
     html += '<button type="button" class="clear" id="clear" aria-label="امسح البحث">×</button></div>';
 
+    html += '<a class="irrtile" id="irrtile" href="irregular.html"><span class="irrtile-t">الأفعال الشاذة</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
     html += '<p class="hint" id="hint">مش سامع صوت؟ تأكد إن صوت الجهاز مفتوح، أو جرّب تفتح التطبيق في Chrome.</p></div>';
     html += '<p class="quiet" id="quiet">اكتب كلمة إنجليزي أو عربي</p>';
 
@@ -354,7 +355,6 @@
     html += '</a>';
     html += '</div>';
     html += '</div>';
-    html += '<p class="irrlink"><a href="irregular.html">الأفعال الشاذة</a></p>';
     html += '<div class="foot">';
     html += '</div>';
 
