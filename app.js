@@ -308,7 +308,7 @@
     html += '<div id="list"></div>';
 
     html += '<div class="install" id="install" hidden>';
-    html += '<button type="button" class="install-btn" id="install-btn" hidden>ثبّت التطبيق على جهازك</button>';
+    html += '<p class="install-h">ثبت التطبيق على جهازك</p>';
     html += '<a class="install-apk" id="install-apk" href="dictionary.apk" download hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M6 10a6 6 0 0 1 12 0v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6zm-2 1a1 1 0 0 1 1 1v4a1 1 0 0 1-2 0v-4a1 1 0 0 1 1-1zm16 0a1 1 0 0 1 1 1v4a1 1 0 0 1-2 0v-4a1 1 0 0 1 1-1zM7.8 3.9l1 1.7a7.4 7.4 0 0 1 6.4 0l1-1.7a.5.5 0 0 1 .86.5l-1 1.7A7.4 7.4 0 0 1 18 9H6a7.4 7.4 0 0 1 1.94-3.4l-1-1.7a.5.5 0 0 1 .86-.5z"/></svg>تحميل تطبيق أندرويد (APK)</a>';
     html += '<div class="apk-help" id="apk-help" hidden>';
     html += '<p>بعد ما تفتح الملف: لو ظهرت رسالة من Play Protect إن التطبيق مش معروف، دوس Scan app.</p>';
@@ -317,7 +317,7 @@
     html += '</div>';
     html += '<a class="install-win" id="install-win" href="dictionary-windows.zip" download hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.2l9-1.3v8.4h-9V4.4zM3 12.5h8v7.1l-8-1.1v-6zm9 0h9v8.4l-9-1.3v-7.1z"/></svg>تحميل نسخة ويندوز</a>';
     html += '<p class="install-win-note" id="install-win-note" hidden>ينزّل ملف مضغوط، تفكّه وتدوس على الأيقونة.</p>';
-    html += '<p class="install-steps" id="install-steps">للتثبيت: على أندرويد من Chrome اضغط قائمة ⋮ ثم «تثبيت التطبيق». على الآيفون من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>';
+
     html += '</div>';
     html += '<div class="channels">';
     html += '<p class="channels-t">قنواتي على يوتيوب</p>';
@@ -403,9 +403,7 @@
 
     (function installLayer() {
       var box = document.getElementById('install');
-      var btn = document.getElementById('install-btn');
-      var steps = document.getElementById('install-steps');
-      if (!box || !btn || !steps) return;
+      if (!box) return;
       var standalone = false;
       try {
         standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -434,28 +432,9 @@
           if (r && r.ok) { winLink.hidden = false; winNote.hidden = false; }
         }).catch(function () {});
       }
-      var prompt = null;
-      window.addEventListener('beforeinstallprompt', function (ev) {
-        ev.preventDefault();
-        prompt = ev;
-        btn.hidden = false;
-        steps.textContent = 'اضغط الزر لتثبيت التطبيق على جهازك.';
-      });
       window.addEventListener('appinstalled', function () {
         box.hidden = true;
         try { window.localStorage.setItem('kgd-install-dismissed', '1'); } catch (e) {}
-      });
-      btn.addEventListener('click', function () {
-        if (!prompt) return;
-        prompt.prompt();
-        prompt.userChoice.then(function (choice) {
-          if (choice && choice.outcome === 'accepted') {
-            box.hidden = true;
-            try { window.localStorage.setItem('kgd-install-dismissed', '1'); } catch (e) {}
-          }
-          prompt = null;
-          btn.hidden = true;
-        });
       });
       box.addEventListener('click', function (ev) {
         if (ev.target === box && ev.shiftKey) {
