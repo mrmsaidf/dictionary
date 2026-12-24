@@ -309,7 +309,8 @@
 
     document.getElementById('app').addEventListener('click', function (ev) {
       var t = ev.target;
-      while (t && t !== document.body && !t.getAttribute) t = t.parentNode;
+      var attr = function (el, name) { return el && el.getAttribute ? el.getAttribute(name) : null; };
+      while (t && t !== document.body && !(attr(t, 'data-speak') || attr(t, 'data-toggle') || attr(t, 'data-suggest'))) t = t.parentNode;
       if (!t || !t.getAttribute) return;
 
       var tog = t.getAttribute('data-toggle');
