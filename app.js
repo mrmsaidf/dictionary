@@ -310,6 +310,11 @@
     html += '<div class="install" id="install" hidden>';
     html += '<button type="button" class="install-btn" id="install-btn" hidden>ثبّت التطبيق على جهازك</button>';
     html += '<a class="install-apk" id="install-apk" href="dictionary.apk" download hidden>انقر للتثبيت (تحميل التطبيق)</a>';
+    html += '<div class="apk-help" id="apk-help" hidden>';
+    html += '<p>بعد ما تفتح الملف: لو ظهرت رسالة من Play Protect إن التطبيق مش معروف، دوس Scan app.</p>';
+    html += '<p>ولو ظهر تحذير تاني: دوس More details ثم Install anyway.</p>';
+    html += '<p>الرسالة دي عادية لأي تطبيق مش متنزّل من جوجل بلاي، والتطبيق مش بيطلب أي صلاحيات.</p>';
+    html += '</div>';
     html += '<p class="install-steps" id="install-steps">للتثبيت: على أندرويد من Chrome اضغط قائمة ⋮ ثم «تثبيت التطبيق». على الآيفون من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>';
     html += '</div>';
     html += '<div class="foot">';
@@ -398,7 +403,11 @@
       var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (apk && !isIOS) {
         fetch('dictionary.apk', { method: 'HEAD' }).then(function (r) {
-          if (r && r.ok) { apk.hidden = false; }
+          if (r && r.ok) {
+            apk.hidden = false;
+            var help = document.getElementById('apk-help');
+            if (help) help.hidden = false;
+          }
         }).catch(function () {});
       }
       var prompt = null;
