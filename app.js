@@ -309,12 +309,14 @@
 
     html += '<div class="install" id="install" hidden>';
     html += '<button type="button" class="install-btn" id="install-btn" hidden>ثبّت التطبيق على جهازك</button>';
-    html += '<a class="install-apk" id="install-apk" href="dictionary.apk" download hidden>انقر للتثبيت (تحميل التطبيق)</a>';
+    html += '<a class="install-apk" id="install-apk" href="dictionary.apk" download hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M6 10a6 6 0 0 1 12 0v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-6zm-2 1a1 1 0 0 1 1 1v4a1 1 0 0 1-2 0v-4a1 1 0 0 1 1-1zm16 0a1 1 0 0 1 1 1v4a1 1 0 0 1-2 0v-4a1 1 0 0 1 1-1zM7.8 3.9l1 1.7a7.4 7.4 0 0 1 6.4 0l1-1.7a.5.5 0 0 1 .86.5l-1 1.7A7.4 7.4 0 0 1 18 9H6a7.4 7.4 0 0 1 1.94-3.4l-1-1.7a.5.5 0 0 1 .86-.5z"/></svg>انقر للتثبيت (تحميل التطبيق)</a>';
     html += '<div class="apk-help" id="apk-help" hidden>';
     html += '<p>بعد ما تفتح الملف: لو ظهرت رسالة من Play Protect إن التطبيق مش معروف، دوس Scan app.</p>';
     html += '<p>ولو ظهر تحذير تاني: دوس More details ثم Install anyway.</p>';
     html += '<p>الرسالة دي عادية لأي تطبيق مش متنزّل من جوجل بلاي. التطبيق بيطلب صلاحية إنترنت واحدة بس، وبيستخدمها في حاجة واحدة: يشوف إذا فيه كلمات جديدة وينزّلها. من غير نت بيفتح ويشتغل عادي بالكلمات اللي جوّاه.</p>';
     html += '</div>';
+    html += '<a class="install-win" id="install-win" href="dictionary-windows.zip" download hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.2l9-1.3v8.4h-9V4.4zM3 12.5h8v7.1l-8-1.1v-6zm9 0h9v8.4l-9-1.3v-7.1z"/></svg>للتحميل على ويندوز</a>';
+    html += '<p class="install-win-note" id="install-win-note" hidden>ينزّل ملف مضغوط، تفكّه وتدوس على الأيقونة.</p>';
     html += '<p class="install-steps" id="install-steps">للتثبيت: على أندرويد من Chrome اضغط قائمة ⋮ ثم «تثبيت التطبيق». على الآيفون من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>';
     html += '</div>';
     html += '<div class="channels">';
@@ -423,6 +425,13 @@
             var help = document.getElementById('apk-help');
             if (help) help.hidden = false;
           }
+        }).catch(function () {});
+      }
+      var winLink = document.getElementById('install-win');
+      var winNote = document.getElementById('install-win-note');
+      if (winLink && winNote) {
+        fetch('dictionary-windows.zip', { method: 'HEAD' }).then(function (r) {
+          if (r && r.ok) { winLink.hidden = false; winNote.hidden = false; }
         }).catch(function () {});
       }
       var prompt = null;
