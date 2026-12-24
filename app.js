@@ -9,7 +9,8 @@
   var state = { q: '', dir: 'en', src: 'all', sec: 'all', limit: 40, open: {}, speaking: '' };
   // Set this to the report endpoint once the owner picks a route. Empty means the
   // report button stays hidden, so the page never shows a control that does nothing.
-  var REPORT_URL = '';
+  var REPORT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeIHysH-GkgPM_jl48vlZRiGcP38TeRs2P5Omy4fMCjAW9lBQ/formResponse';
+  var REPORT_FIELD = 'entry.1415927539';
 
   function normEn(s) {
     return s.toLowerCase().replace(/[^a-z0-9'\- ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -527,8 +528,9 @@
         if (!w || !REPORT_URL) return;
         fetch(REPORT_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ word: w.slice(0, 60) })
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: REPORT_FIELD + '=' + encodeURIComponent(w.slice(0, 60))
         }).then(function () {
           btn.textContent = 'وصلت، شكرًا';
           btn.disabled = true;
