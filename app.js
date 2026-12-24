@@ -232,6 +232,20 @@
     if (e.ipa) out += '<div class="line"><span class="ipa">' + esc(e.ipa) + '</span><span class="tag">' + (e.r ? 'نطق مبسط' : 'IPA') + '</span></div>';
     if (e.alt && e.alt.length) out += '<div class="line"><span class="key">بريطاني</span><span class="val" dir="ltr">' + esc(e.alt.join(', ')) + '</span></div>';
     out += '<div class="line"><span class="key">المعنى</span><span class="val">' + esc(e.ar) + '</span>' + (e.p && !e.k ? '<span class="tag">' + (POS[e.p] || e.p) + '</span>' : '') + '</div>';
+    if (e.sen && e.sen.length) {
+      out += '<div class="cols notes senses"><span class="key">المعاني</span>';
+      for (var si = 0; si < e.sen.length; si += 1) {
+        var sn = e.sen[si];
+        out += '<div class="col sense">';
+        out += '<span class="notel">' + (si + 1) + (sn.p ? ' · ' + esc(POS[sn.p] || sn.p) : '') + '</span>';
+        if (sn.def) out += '<span class="notev" dir="ltr">' + esc(sn.def) + '</span>';
+        out += '<span class="sense-ar" dir="auto">' + esc(sn.ar) + '</span>';
+        if (sn.ex) out += '<span class="sense-ex" dir="ltr">' + esc(sn.ex) + '</span>';
+        if (sn.exAr) out += '<span class="sense-ex-ar" dir="auto">' + esc(sn.exAr) + '</span>';
+        out += '</div>';
+      }
+      out += '</div>';
+    }
     if (e.dem) out += '<div class="line"><span class="key">النسبة</span><span class="val" dir="auto">' + esc(e.dem) + '</span></div>';
     if (e.xr && e.xr.length) {
       out += '<div class="line"><span class="key">قارن مع</span><span class="val">';
