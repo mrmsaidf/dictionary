@@ -7,6 +7,9 @@
   var KIND = { phr: 'عبارة', pair: 'كلمتان', name: 'اسم علم' };
 
   var state = { q: '', dir: 'en', src: 'all', sec: 'all', limit: 40, open: {}, speaking: '' };
+  // Set this to the report endpoint once the owner picks a route. Empty means the
+  // report button stays hidden, so the page never shows a control that does nothing.
+  var REPORT_URL = '';
 
   function normEn(s) {
     return s.toLowerCase().replace(/[^a-z0-9'\- ]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -354,6 +357,8 @@
     list.innerHTML = out;
     var qq = document.getElementById('quiet');
     if (qq) qq.style.display = (state.q && state.q.trim()) ? 'none' : 'block';
+    var rw = document.getElementById('reportwrap');
+    if (rw) rw.hidden = !(REPORT_URL && state.q && state.q.trim() && !rows.length);
   }
 
   function shell() {
@@ -368,6 +373,7 @@
     html += '<a class="irrtile" id="irrtile" href="irregular.html"><span class="irrtile-t">الأفعال الشاذة</span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
     html += '<p class="hint" id="hint">مش سامع صوت؟ تأكد إن صوت الجهاز مفتوح، أو جرّب تفتح التطبيق في Chrome.</p></div>';
     html += '<p class="quiet" id="quiet">اكتب كلمة إنجليزي أو عربي</p>';
+    html += '<p class="reportwrap" id="reportwrap" hidden><button type="button" class="reportbtn" id="report-word">أبلغ عن الكلمة دي</button></p>';
 
     html += '<div id="list"></div>';
 
@@ -385,6 +391,7 @@
     html += '</div>';
     html += '<div class="channels">';
     html += '<p class="counters" id="counters" hidden></p>';
+    html += '<p class="reportlink" id="reportlink" hidden><a href="#" id="report-any">أبلغ عن كلمة غير موجودة</a></p>';
     html += '<p class="channels-t">قنواتي على يوتيوب</p>';
     html += '<div class="channels-row">';
     html += '<a class="ch" href="https://www.youtube.com/@MrMohamed88" target="_blank" rel="noopener">';
@@ -506,6 +513,32 @@
           try { window.localStorage.setItem('kgd-install-dismissed', '1'); } catch (e) {}
           box.hidden = true;
         }
+      });
+    })();
+
+    (function reports() {
+      var btn = document.getElementById('report-word');
+      var any = document.getElementById('report-any');
+      var link = document.getElementById('reportlink');
+      if (!btn || !any || !link) return;
+      if (REPORT_URL) link.hidden = false;
+      function send(word) {
+        var w = String(word || '').trim();
+        if (!w || !REPORT_URL) return;
+        fetch(REPORT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ word: w.slice(0, 60) })
+        }).then(function () {
+          btn.textContent = 'وصلت، شكرًا';
+          btn.disabled = true;
+        }).catch(function () {});
+      }
+      btn.addEventListener('click', function () { send(state.q); });
+      any.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var w = window.prompt('اكتب الكلمة اللي مش لاقيها');
+        if (w) send(w);
       });
     })();
 
