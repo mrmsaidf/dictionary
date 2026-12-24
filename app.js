@@ -16,7 +16,7 @@
     return s.toLowerCase().replace(/[^a-z0-9'\- ]/g, ' ').replace(/\s+/g, ' ').trim();
   }
   function normAr(s) {
-    return s.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim();
+    return String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').trim().replace(/^ال/, '');
   }
   // Candidate dictionary forms for a typed query: plurals, verb endings, and
   // British/American spelling pairs, so children finds child and favourite finds favorite.
@@ -190,10 +190,23 @@
           }
         }
       }
+      e._arh = '';
       if (arQ) {
-        if (ar === arQ) arScore = 100;
-        else if (ar.indexOf(arQ) !== -1) arScore = 85;
-        else if (e.antar && normAr(e.antar).indexOf(arQ) !== -1) arScore = 50;
+        var arN = e.arN || ar;
+        if (arN === arQ) arScore = 100;
+        else if (arN.indexOf(arQ) === 0) arScore = 92;
+        else if (arN.indexOf(arQ) !== -1) arScore = 85;
+        if (e.sen && e.sen.length) {
+          for (var si2 = 0; si2 < e.sen.length; si2 += 1) {
+            var sn2 = e.sen[si2];
+            var snN = sn2.arN || normAr(sn2.ar);
+            if (!snN || snN.indexOf(arQ) === -1) continue;
+            var hitScore = snN === arQ ? 96 : snN.indexOf(arQ) === 0 ? 78 : 70;
+            if (hitScore > arScore) { arScore = hitScore; e._arh = sn2.ar; }
+            else if (!e._arh && snN === arQ) e._arh = sn2.ar;
+          }
+        }
+        if (!arScore && e.antar && normAr(e.antar).indexOf(arQ) !== -1) arScore = 50;
       }
       var primary = isAr ? arScore : enScore;
       var secondary = isAr ? enScore : arScore;
@@ -335,7 +348,7 @@
   function rowHTML(e) {
     var open = !!state.open[e.w];
     var h = '<li class="row"><div class="rowline">';
-    h += '<button type="button" class="wordbtn" data-toggle="' + esc(e.w) + '" aria-expanded="' + open + '"><span class="en">' + esc(e.w) + '</span><span class="ar">' + esc(e.ar) + '</span>' + (e.k && KIND[e.k] ? '<span class="kind">' + KIND[e.k] + '</span>' : '') + (e.ipa ? '<span class="rowipa" dir="ltr">' + esc(e.ipa) + '</span>' : '') + (e.def ? '<span class="rowdef" dir="ltr">' + esc(e.def) + '</span>' : '') + '</button>';
+    h += '<button type="button" class="wordbtn" data-toggle="' + esc(e.w) + '" aria-expanded="' + open + '"><span class="en">' + esc(e.w) + '</span><span class="ar">' + esc(e.ar) + '</span>' + (e._arh && e._arh !== e.ar ? '<span class="kind">' + esc(e._arh) + '</span>' : '') + (e.k && KIND[e.k] ? '<span class="kind">' + KIND[e.k] + '</span>' : '') + (e.ipa ? '<span class="rowipa" dir="ltr">' + esc(e.ipa) + '</span>' : '') + (e.def ? '<span class="rowdef" dir="ltr">' + esc(e.def) + '</span>' : '') + '</button>';
     h += '<button type="button" class="play' + (state.speaking === e.w ? ' on' : '') + '" data-speak="' + esc(e.w) + '" aria-label="اسمع نطق ' + esc(e.w) + '">' + speaker + '</button>';
     h += '<span class="chev' + (open ? ' open' : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
     h += '</div>';
