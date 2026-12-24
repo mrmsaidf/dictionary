@@ -126,9 +126,17 @@
     var scored = base.map(function (e) {
       var w = normEn(e.w), ar = normAr(e.ar), enScore = 0, arScore = 0;
       var alts = (e.alt || []).map(normEn);
+      var forms = [];
+      if (e.irr) {
+        [e.irr.ps, e.irr.pp].forEach(function (v) {
+          if (!v) return;
+          String(v).split('/').forEach(function (t) { var n = normEn(t); if (n) forms.push(n); });
+        });
+      }
       if (enQ) {
         if (w === enQ) enScore = 100;
         else if (alts.indexOf(enQ) !== -1) enScore = 98;
+        else if (forms.indexOf(enQ) !== -1) enScore = 96;
         else if (alts.some(function (x) { return x.indexOf(enQ) === 0; })) enScore = 80;
         else if (w.indexOf(enQ) === 0) enScore = 85;
         else if (w.indexOf(enQ) !== -1) enScore = 65;
