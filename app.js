@@ -257,6 +257,8 @@
       out += '<button type="button" class="more" id="more">اعرض كلمات أكتر</button>';
     }
     list.innerHTML = out;
+    var qq = document.getElementById('quiet');
+    if (qq) qq.style.display = (state.q && state.q.trim()) ? 'none' : 'block';
   }
 
   function shell() {
@@ -269,6 +271,7 @@
     html += '<button type="button" class="clear" id="clear" aria-label="امسح البحث">×</button></div>';
 
     html += '<p class="hint" id="hint">مش سامع صوت؟ تأكد إن صوت الجهاز مفتوح، أو جرّب تفتح التطبيق في Chrome.</p></div>';
+    html += '<p class="quiet" id="quiet">اكتب كلمة إنجليزي أو عربي</p>';
 
     html += '<div id="list"></div>';
 
