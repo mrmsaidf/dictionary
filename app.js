@@ -185,6 +185,11 @@
       });
       out += '</span></div>';
     }
+    if (e.reg && !(e.nt && e.nt.reg)) {
+      out += '<div class="cols notes"><span class="key">الاستخدام</span>';
+      out += '<div class="col"><span class="notel">المستوى</span><span class="notev" dir="auto">' + esc(e.reg) + '</span></div>';
+      out += '</div>';
+    }
     if (e.nt && (e.nt.c || e.nt.pat || e.nt.reg || e.nt.err)) {
       out += '<div class="cols notes"><span class="key">الاستخدام</span>';
       if (e.nt.c) out += '<div class="col"><span class="notel">العدّ</span><span class="notev" dir="auto">' + esc(e.nt.c) + '</span></div>';
