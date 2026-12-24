@@ -354,6 +354,7 @@
     html += '</a>';
     html += '</div>';
     html += '</div>';
+    html += '<p class="irrlink"><a href="irregular.html">الأفعال الشاذة</a></p>';
     html += '<div class="foot">';
     html += '</div>';
 
