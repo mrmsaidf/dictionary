@@ -25,6 +25,14 @@
     var out = [];
     if (IRREG[q]) out.push(IRREG[q]);
     function add(x) { if (x && x.length > 1 && out.indexOf(x) === -1) out.push(x); }
+    // possessive and hyphen spellings: children's -> children, well-known -> well known -> known
+    if (/['\u2019]s$/.test(q)) add(q.replace(/['\u2019]s$/, ''));
+    if (q.indexOf('-') !== -1) {
+      var spaced = q.replace(/-/g, ' ').trim();
+      add(spaced);
+      add(spaced.split(' ').pop());
+    }
+    if (q.indexOf(' ') !== -1) add(q.replace(/ /g, '-'));
     if (/ies$/.test(q)) add(q.slice(0, -3) + 'y');
     if (/es$/.test(q)) add(q.slice(0, -2));
     if (/s$/.test(q) && !/ss$/.test(q)) add(q.slice(0, -1));
@@ -48,6 +56,22 @@
     if (/ll/.test(q)) add(q.replace(/ll/g, 'l'));
     if (/ogue$/.test(q)) add(q.slice(0, -4) + 'og');
     return out;
+  }
+
+  // True when b is one edit away from a (insert, delete, substitute, or swap two neighbours).
+  function nearMiss(a, b) {
+    var i = 0, j = 0, edits = 0, m = a.length, n = b.length;
+    if (Math.abs(m - n) > 1) return false;
+    while (i < m && j < n) {
+      if (a.charAt(i) === b.charAt(j)) { i += 1; j += 1; continue; }
+      edits += 1;
+      if (edits > 1) return false;
+      if (m === n) {
+        if (a.charAt(i + 1) === b.charAt(j) && a.charAt(i) === b.charAt(j + 1)) { i += 2; j += 2; }
+        else { i += 1; j += 1; }
+      } else if (m > n) { i += 1; } else { j += 1; }
+    }
+    return true;
   }
 
   function distance(a, b) {
@@ -225,14 +249,16 @@
     var target = isAr ? normAr(q) : normEn(q);
     if (!target) return [];
     var head = target.slice(0, 2);
+    var limit = target.length > 7 ? 2 : 1;
     return DATA.map(function (e) {
       var hay = isAr ? normAr(e.ar) : normEn(e.w);
       var d = distance(target, hay);
+      if (d > 0 && Math.abs(hay.length - target.length) <= 1 && nearMiss(target, hay)) d = Math.min(d, 1);
       if (head.length > 1 && hay.indexOf(head) === 0) d = Math.min(d, 2);
       return { e: e, d: d };
-    }).filter(function (x) { return x.d <= 3; })
-      .sort(function (a, b) { return a.d - b.d; })
-      .slice(0, 6)
+    }).filter(function (x) { return x.d <= limit; })
+      .sort(function (a, b) { return a.d - b.d || (a.e.w < b.e.w ? -1 : a.e.w > b.e.w ? 1 : 0); })
+      .slice(0, 3)
       .map(function (x) { return x.e; });
   }
 
