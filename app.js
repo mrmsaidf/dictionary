@@ -294,8 +294,8 @@
     html += '<a class="install-apk" id="install-apk" href="dictionary.apk" download hidden>انقر للتثبيت (تحميل التطبيق)</a>';
     html += '<style>.apk-steps{margin:10px 6px 0;font-size:12.5px;line-height:1.75;color:#3f3a33;background:#fffdf6;border:1px solid #efe1bd;border-radius:12px;padding:10px 12px;text-align:start}.apk-steps p{margin:0}.apk-steps p+p{margin-top:6px}.apk-steps b{color:#6b5320}.apk-steps .small{font-size:11.5px;color:#8a94a3}</style>';
     html += '<div class="apk-steps" id="apk-steps" hidden>';
-    html += '<p>بعد ما تفتح الملف: لو ظهرت رسالة <b>Play Protect hasn\'t seen this app</b> دوس <b>Scan app</b>.</p>';
-    html += '<p>ولو ظهر تحذير تاني دوس <b>More details</b> ثم <b>Install anyway</b>.</p>';
+    html += '<p>بعد ما تفتح الملف: لو ظهرت رسالة من <b>Play Protect</b> إن التطبيق مش معروف، دوس <b>Scan app</b>.</p>';
+    html += '<p>ولو ظهر تحذير تاني: دوس <b>More details</b> ثم <b>Install anyway</b>.</p>';
     html += '<p class="small">الرسالة دي عادية لأي تطبيق مش متنزّل من جوجل بلاي، والتطبيق مش بيطلب أي صلاحيات.</p>';
     html += '</div>';
     html += '<p class="install-steps" id="install-steps">للتثبيت: على أندرويد من Chrome اضغط قائمة ⋮ ثم «تثبيت التطبيق». على الآيفون من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>';
