@@ -209,6 +209,18 @@
       }
       out += '</div>';
     }
+    if (e.irr && e.irr.ps && e.irr.pp) {
+      out += '<div class="cols notes irr"><span class="key">التصريف</span>';
+      out += '<div class="col"><span class="notel">الماضي</span><span class="notev" dir="ltr">' + esc(e.irr.ps) + (e.irr.psAr ? ' <span class="ac-ar" dir="rtl">' + esc(e.irr.psAr) + '</span>' : '') + '</span></div>';
+      out += '<div class="col"><span class="notel">التصريف الثالث</span><span class="notev" dir="ltr">' + esc(e.irr.pp) + (e.irr.ppAr ? ' <span class="ac-ar" dir="rtl">' + esc(e.irr.ppAr) + '</span>' : '') + '</span></div>';
+      out += '</div>';
+      if (e.irr.exPs || e.irr.exPp) {
+        out += '<div class="cols notes irr"><span class="key">أمثلة التصريف</span>';
+        if (e.irr.exPs) out += '<div class="col"><span class="notel">الماضي</span><span class="notev" dir="ltr">' + esc(e.irr.exPs) + '</span></div>';
+        if (e.irr.exPp) out += '<div class="col"><span class="notel">الثالث</span><span class="notev" dir="ltr">' + esc(e.irr.exPp) + '</span></div>';
+        out += '</div>';
+      }
+    }
     if (e.nsp && e.nsp.w) {
       var already = (e.xr || []).some(function (x) { return String(x).toLowerCase() === String(e.nsp.w).toLowerCase(); });
       out += '<div class="cols notes nsp"><span class="key">فرق قريب</span>';
