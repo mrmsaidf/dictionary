@@ -262,7 +262,7 @@
   function shell() {
     var html = '';
     html += '<div class="hero"><h1 class="title">Mr Mohamed Said <span>Dictionary</span></h1>';
-    html += '<p class="title-ar">قاموس مستر محمد سعيد الناطق</p></div>';
+    html += '<p class="title-ar">قاموس محمد سعيد الناطق</p></div>';
 
     html += '<div class="search"><div class="field"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="6.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
     html += '<input id="q" type="search" placeholder="اكتب كلمة إنجليزي أو عربي" aria-label="ابحث عن كلمة" dir="auto" autocomplete="off" autocorrect="off" spellcheck="false" />';
