@@ -317,6 +317,21 @@
     html += '</div>';
     html += '<p class="install-steps" id="install-steps">للتثبيت: على أندرويد من Chrome اضغط قائمة ⋮ ثم «تثبيت التطبيق». على الآيفون من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>';
     html += '</div>';
+    html += '<div class="channels">';
+    html += '<p class="channels-t">قنواتي على يوتيوب</p>';
+    html += '<div class="channels-row">';
+    html += '<a class="ch" href="https://www.youtube.com/@MrMohamed88" target="_blank" rel="noopener">';
+    html += '<img src="qr-kids.png" alt="قناة الصغار" width="104" height="104" loading="lazy" />';
+    html += '<span class="ch-name">قناة الصغار</span>';
+    html += '<span class="ch-handle" dir="ltr">@MrMohamed88</span>';
+    html += '</a>';
+    html += '<a class="ch" href="https://www.youtube.com/@MrMohamedSaidEdu" target="_blank" rel="noopener">';
+    html += '<img src="qr-big.png" alt="قناة الكبار" width="104" height="104" loading="lazy" />';
+    html += '<span class="ch-name">قناة الكبار</span>';
+    html += '<span class="ch-handle" dir="ltr">@MrMohamedSaidEdu</span>';
+    html += '</a>';
+    html += '</div>';
+    html += '</div>';
     html += '<div class="foot">';
     html += '</div>';
 
