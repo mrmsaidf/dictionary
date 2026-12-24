@@ -190,6 +190,16 @@
       out += '</div>';
     }
     if (e.syn && e.syn.length) out += '<div class="line"><span class="key">مرادفات</span><span class="val" dir="ltr">' + esc(e.syn.join(', ')) + '</span></div>';
+    if (e.ac && e.ac.def) {
+      out += '<div class="cols notes academic"><span class="key">المعنى الأكاديمي</span>';
+      out += '<div class="col"><span class="notel">التعريف</span><span class="notev" dir="ltr">' + esc(e.ac.def) + '</span></div>';
+      if (e.ac.ar) out += '<div class="col"><span class="notel">بالعربي</span><span class="notev" dir="auto">' + esc(e.ac.ar) + '</span></div>';
+      if (e.ac.ex && e.ac.ex.length) out += '<div class="col"><span class="notel">مثال</span><span class="notev" dir="ltr">' + esc(e.ac.ex[0]) + '</span></div>';
+      if (e.ac.col && e.ac.col.length) {
+        out += '<div class="col"><span class="notel">تركيبات</span><span class="notev" dir="ltr">' + e.ac.col.map(function (c) { return esc(c.p) + (c.ar ? ' <span class="ac-ar" dir="rtl">' + esc(c.ar) + '</span>' : ''); }).join(' · ') + '</span></div>';
+      }
+      out += '</div>';
+    }
     if (e.ant && e.ant.length) out += '<div class="line"><span class="key">مضاد</span><span class="val" dir="ltr">' + esc(e.ant.join(', ')) + '</span>' + (e.antar ? '<span class="antar">' + esc(e.antar) + '</span>' : '') + '</div>';
     if (e.pre && e.pre.length) {
       out += '<div class="cols"><span class="key">مع حرف الجر</span>';
@@ -275,6 +285,10 @@
 
     html += '<div id="list"></div>';
 
+    html += '<div class="install" id="install" hidden>';
+    html += '<button type="button" class="install-btn" id="install-btn" hidden>ثبّت التطبيق على جهازك</button>';
+    html += '<p class="install-steps" id="install-steps">للتثبيت: على أندرويد من Chrome اضغط قائمة ⋮ ثم «تثبيت التطبيق». على الآيفون من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>';
+    html += '</div>';
     html += '<div class="foot">';
     html += '</div>';
 
@@ -341,6 +355,52 @@
     });
 
     renderList();
+
+    (function installLayer() {
+      var box = document.getElementById('install');
+      var btn = document.getElementById('install-btn');
+      var steps = document.getElementById('install-steps');
+      if (!box || !btn || !steps) return;
+      var standalone = false;
+      try {
+        standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      } catch (e) {}
+      if (standalone) { box.hidden = true; return; }
+      var dismissed = false;
+      try { dismissed = window.localStorage.getItem('kgd-install-dismissed') === '1'; } catch (e) {}
+      if (dismissed) return;
+      box.hidden = false;
+
+      var prompt = null;
+      window.addEventListener('beforeinstallprompt', function (ev) {
+        ev.preventDefault();
+        prompt = ev;
+        btn.hidden = false;
+        steps.textContent = 'اضغط الزر لتثبيت التطبيق على جهازك.';
+      });
+      window.addEventListener('appinstalled', function () {
+        box.hidden = true;
+        try { window.localStorage.setItem('kgd-install-dismissed', '1'); } catch (e) {}
+      });
+      btn.addEventListener('click', function () {
+        if (!prompt) return;
+        prompt.prompt();
+        prompt.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            box.hidden = true;
+            try { window.localStorage.setItem('kgd-install-dismissed', '1'); } catch (e) {}
+          }
+          prompt = null;
+          btn.hidden = true;
+        });
+      });
+      box.addEventListener('click', function (ev) {
+        if (ev.target === box && ev.shiftKey) {
+          try { window.localStorage.setItem('kgd-install-dismissed', '1'); } catch (e) {}
+          box.hidden = true;
+        }
+      });
+    })();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
