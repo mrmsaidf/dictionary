@@ -204,6 +204,12 @@
       }
       out += '</div>';
     }
+    if (e.ff && e.ff.ar) {
+      out += '<div class="cols notes ff"><span class="key">تحذير ترجمة</span>';
+      out += '<div class="col"><span class="notel">الفخ</span><span class="notev" dir="auto">' + esc(e.ff.ar) + '</span></div>';
+      out += '<div class="col"><span class="notel">الفرق</span><span class="notev" dir="auto">' + esc(e.ff.note) + '</span></div>';
+      out += '</div>';
+    }
     if (e.ant && e.ant.length) out += '<div class="line"><span class="key">مضاد</span><span class="val" dir="ltr">' + esc(e.ant.join(', ')) + '</span>' + (e.antar ? '<span class="antar">' + esc(e.antar) + '</span>' : '') + '</div>';
     if (e.pre && e.pre.length) {
       out += '<div class="cols"><span class="key">مع حرف الجر</span>';
@@ -292,12 +298,6 @@
     html += '<div class="install" id="install" hidden>';
     html += '<button type="button" class="install-btn" id="install-btn" hidden>ثبّت التطبيق على جهازك</button>';
     html += '<a class="install-apk" id="install-apk" href="dictionary.apk" download hidden>انقر للتثبيت (تحميل التطبيق)</a>';
-    html += '<style>.apk-steps{margin:10px 6px 0;font-size:12.5px;line-height:1.75;color:#3f3a33;background:#fffdf6;border:1px solid #efe1bd;border-radius:12px;padding:10px 12px;text-align:start}.apk-steps p{margin:0}.apk-steps p+p{margin-top:6px}.apk-steps b{color:#6b5320}.apk-steps .small{font-size:11.5px;color:#8a94a3}</style>';
-    html += '<div class="apk-steps" id="apk-steps" hidden>';
-    html += '<p>بعد ما تفتح الملف: لو ظهرت رسالة من <b>Play Protect</b> إن التطبيق مش معروف، دوس <b>Scan app</b>.</p>';
-    html += '<p>ولو ظهر تحذير تاني: دوس <b>More details</b> ثم <b>Install anyway</b>.</p>';
-    html += '<p class="small">الرسالة دي عادية لأي تطبيق مش متنزّل من جوجل بلاي، والتطبيق مش بيطلب أي صلاحيات.</p>';
-    html += '</div>';
     html += '<p class="install-steps" id="install-steps">للتثبيت: على أندرويد من Chrome اضغط قائمة ⋮ ثم «تثبيت التطبيق». على الآيفون من Safari اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>';
     html += '</div>';
     html += '<div class="foot">';
@@ -386,7 +386,7 @@
       var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       if (apk && !isIOS) {
         fetch('dictionary.apk', { method: 'HEAD' }).then(function (r) {
-          if (r && r.ok) { apk.hidden = false; var st = document.getElementById('apk-steps'); if (st) { st.hidden = false; } }
+          if (r && r.ok) { apk.hidden = false; }
         }).catch(function () {});
       }
       var prompt = null;
