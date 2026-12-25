@@ -215,7 +215,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-<link rel="stylesheet" href="oxford.css?v=2" />
+<link rel="stylesheet" href="oxford.css?v=3" />
 </head>
 <body>
 <script>
@@ -242,20 +242,60 @@ setTimeout(function () {
   <button type="button" class="upd-x" id="upd-x" aria-label="اقفل التنبيه">×</button>
 </div>
 <script>
-window.addEventListener('load', function () {
-  try {
-    var hero = document.querySelector('.hero');
-    if (hero) hero.insertAdjacentHTML('beforeend', '<p class="pv">Preview \u00b7 Oxford style</p>');
-    var irr = document.getElementById('irrtile');
-    var install = document.getElementById('install');
-    if (irr && install && install.parentNode) {
-      var foot = document.createElement('div');
-      foot.className = 'irrfoot';
-      foot.appendChild(irr);
-      install.parentNode.insertBefore(foot, install);
+/* preview-only tidying: keep the entry header to headword + part of speech + pronunciation */
+(function () {
+  function tidy() {
+    var entries = document.querySelectorAll('#list .entry');
+    for (var i = 0; i < entries.length; i += 1) {
+      var en = entries[i];
+      if (!en.querySelector('.senses')) continue;
+      var kids = [].slice.call(en.children);
+      for (var j = 0; j < kids.length; j += 1) {
+        var ch = kids[j];
+        if (!ch.classList || ch.className.indexOf('line') === -1) continue;
+        var key = ch.querySelector('.key');
+        if (!key || key.textContent.trim() !== 'المعنى') continue;
+        var tag = ch.querySelector('.tag');
+        var top = en.querySelector('.entry-top');
+        if (tag && top) { tag.className = 'postag'; top.appendChild(tag); }
+        ch.parentNode.removeChild(ch);
+      }
+      var row = en.parentNode;
+      while (row && row.className && row.className.indexOf('row') === -1) row = row.parentNode;
+      if (row && row.querySelectorAll) {
+        var ar = row.querySelector('.ar'), rd = row.querySelector('.rowdef'), rp = row.querySelector('.rowipa');
+        if (ar) ar.style.display = 'none';
+        if (rd) rd.style.display = 'none';
+        if (rp) rp.style.display = 'none';
+      }
     }
-  } catch (e) {}
-});
+  }
+  function boot() {
+    try {
+      var hero = document.querySelector('.hero');
+      if (hero) hero.insertAdjacentHTML('beforeend', '<p class="pv">Preview \u00b7 Oxford style</p>');
+      var irr = document.getElementById('irrtile');
+      var install = document.getElementById('install');
+      if (irr && install && install.parentNode) {
+        var foot = document.createElement('div');
+        foot.className = 'irrfoot';
+        foot.appendChild(irr);
+        install.parentNode.insertBefore(foot, install);
+      }
+    } catch (e) {}
+    tidy();
+    var list = document.getElementById('list');
+    if (list && window.MutationObserver) {
+      var t = null;
+      new MutationObserver(function () {
+        if (t) clearTimeout(t);
+        t = setTimeout(tidy, 60);
+      }).observe(list, { childList: true, subtree: true });
+    }
+  }
+  if (document.readyState === 'complete') boot();
+  else window.addEventListener('load', boot);
+})();
 </script>
 </body>
 </html>
