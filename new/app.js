@@ -410,13 +410,12 @@
       var exactHit = norm(rows[0].w) === typedNorm;
       var anyPrefix = false;
       for (var pi = 0; pi < rows.length; pi += 1) { if (norm(rows[pi].w).indexOf(typedNorm) === 0) { anyPrefix = true; break; } }
-      if (!exactHit && !anyPrefix) {
-        html += '<p class="nearlbl">أقرب الكلمات</p>';
-        html += '<p class="reportinline"><button type="button" class="replink" data-report="' + esc(state.q.trim()) + '">أبلغ عن كلمة غير موجودة</button></p>';
-      }
+      var showNear = !exactHit && !anyPrefix;
+      if (showNear) html += '<p class="nearlbl">أقرب الكلمات</p>';
       rows.slice(0, 60).forEach(function (e) {
         html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span><span class="d">' + esc(e.ipa || '') + '</span></div>';
       });
+      if (showNear) html += '<p class="reportinline"><button type="button" class="replink" data-report="' + esc(state.q.trim()) + '">أبلغ عن كلمة غير موجودة</button></p>';
 
     }
     html += '</div>';
