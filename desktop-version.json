@@ -1,12 +1,12 @@
 {
-  "version": "2.0.0",
-  "url": "https://mrmsaidf.github.io/dictionary/MrMohamedSaidDictionary-2.0.0.exe",
-  "sha256": "8d8028c399017d7f5222cc9a97fcdcce1a44f61b2674ce224ffb8a6c658db5c0",
-  "notes": "Mr Mohamed Said Dictionary 2.0.0",
+  "version": "2.0.1",
+  "url": "https://mrmsaidf.github.io/dictionary/MrMohamedSaidDictionary-2.0.1.exe",
+  "sha256": "fb4829d51e735468acb76785b548b359355f61cf6a4194798a0adcd6aaf7e2cc",
+  "notes": "Mr Mohamed Said Dictionary 2.0.1",
   "apk": {
-    "versionCode": 7,
-    "versionName": "2.0.0",
-    "url": "https://mrmsaidf.github.io/dictionary/dictionary-2.0.0.apk",
-    "sha256": "81515e19a3fa3da01353a18e1e3c4d0385b1ebd96ce39c8c4f44d4796985bbd2"
+    "versionCode": 8,
+    "versionName": "2.0.1",
+    "url": "https://mrmsaidf.github.io/dictionary/dictionary-2.0.1.apk",
+    "sha256": "865e435059a4bb84af4e1803e99a73ec59279d128e2ef9ae6b2c1b4e3a3c1166"
   }
 }
