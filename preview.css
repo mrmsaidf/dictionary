@@ -162,3 +162,14 @@ li.row:has(.entry) .ar,
 li.row:has(.entry) .rowdef,
 li.row:has(.entry) .rowipa { display:none; }
 .ar { font-size:16px; }
+
+/* no caret once the entry is open, and no dead gap above the first result */
+.row:has(.entry) .chev { display:none; }
+.quiet:empty { display:none; }
+#list { margin-top:0; }
+/* English one colour, Arabic another - both dark, and size/weight still differ */
+.sense .sense-ar { color:#0f3f63; }
+.sense .sense-ex-ar { color:#0f3f63; }
+.val { color:#0f3f63; }
+.colar { color:#0f3f63; }
+.notev { color:#16171a; }
