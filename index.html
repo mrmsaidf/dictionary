@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="قاموس محمد سعيد الناطق" />
 <meta name="twitter:description" content="قاموس محمد سعيد الناطق: نطق الكلمة، المعنى بالعربي، أمثلة، مرادف ومضاد، وملاحظة الاستخدام." />
-<meta name="kgd-build" content="213" />
+<meta name="kgd-build" content="215" />
 <meta name="theme-color" content="#eaf3ee" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -247,8 +247,8 @@ setTimeout(function () {
   <div class="card" id="app"></div>
   <div id="boot-error" style="display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fff;color:#122b33;font-size:13px;line-height:1.7">محتاج نت أول مرة عشان التطبيق يحمّل القاموس. افتح الصفحة والنت شغال مرة واحدة، وبعدها هيشتغل من غير نت.</div>
 </div>
-<script src="data.js?v=213"></script>
-<script src="app.js?v=213"></script>
+<script src="data.js?v=215"></script>
+<script src="app.js?v=215"></script>
 <div class="upd" id="upd" hidden>
   <div class="upd-t"><b id="upd-text"></b><span class="upd-n" id="upd-note" hidden></span></div>
   <button type="button" class="upd-go" id="upd-go"></button>
@@ -261,6 +261,23 @@ try {
     if (mv) mv.hidden = true;
   }
 } catch (e) {}
+</script>
+<script>
+/* The old address hands people over to the new site by itself, but the banner
+   button stays the reliable route: if the redirect is blocked, ignored or
+   cancelled, the button still works. The new page never sends anyone back
+   here, so this cannot loop. Installed copies keep their own bundled page. */
+(function () {
+  var standalone = false;
+  try { standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) {}
+  if (standalone) return;
+  if (/[?&]noredirect\b/.test(location.search)) return;
+  var t = setTimeout(function () {
+    var q = location.search.replace(/^\?/, '').replace(/(^|&)noredirect\b(=([^&]*))?/g, '').replace(/^&/, '');
+    location.replace('new/' + (q ? '?' + q : '') + location.hash);
+  }, 2000);
+  window.addEventListener('pagehide', function () { clearTimeout(t); });
+})();
 </script>
 </body>
 </html>
