@@ -1,0 +1,319 @@
+/* قاموس محمد سعيد الناطق - reading design at /dictionary/new/ */
+(function () {
+  'use strict';
+  var DATA = window.KGD_DATA || [];
+  var POS = { n: 'noun', v: 'verb', adj: 'adjective', adv: 'adverb', prep: 'preposition', conj: 'conjunction', pron: 'pronoun', phr: 'phrase' };
+  var DOM = { teaching: 'تعليم', translation: 'ترجمة', search: 'بحث', science: 'علم', business: 'أعمال', law: 'قانون', medicine: 'طب', tech: 'تقنية' };
+  var SAVE_KEY = 'kgd-saved-words';
+
+  var state = { q: '', mode: 'all', tab: 'all', open: '', view: 'dict', speaking: '' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function norm(s) { return String(s || '').toLowerCase().trim(); }
+  function normAr(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
+  }
+
+  function saved() {
+    try { var raw = localStorage.getItem(SAVE_KEY); var arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
+  }
+  function saveList(arr) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(arr)); } catch (e) {} }
+  function isSaved(w) { return saved().indexOf(w) !== -1; }
+  function toggleSaved(w) {
+    var arr = saved(), i = arr.indexOf(w);
+    if (i === -1) arr.unshift(w); else arr.splice(i, 1);
+    saveList(arr); return i === -1;
+  }
+
+  var synth = window.speechSynthesis;
+  function speak(text, accent) {
+    if (!synth) return;
+    try { synth.cancel(); } catch (e) {}
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = accent === 'uk' ? 'en-GB' : 'en-US';
+    u.rate = 0.95;
+    var voices = synth.getVoices() || [];
+    for (var i = 0; i < voices.length; i += 1) {
+      if (norm(voices[i].lang).indexOf(accent === 'uk' ? 'en-gb' : 'en-us') === 0) { u.voice = voices[i]; break; }
+    }
+    state.speaking = text;
+    paintSpeaking();
+    u.onend = u.onerror = function () { state.speaking = ''; paintSpeaking(); };
+    synth.speak(u);
+  }
+  function paintSpeaking() {
+    var all = document.querySelectorAll('[data-speak]');
+    for (var i = 0; i < all.length; i += 1) {
+      all[i].classList.toggle('on', all[i].getAttribute('data-speak') === state.speaking);
+    }
+  }
+
+  function results() {
+    var q = state.q.trim();
+    if (!q) return [];
+    var en = norm(q), ar = normAr(q), out = [];
+    for (var i = 0; i < DATA.length; i += 1) {
+      var e = DATA[i], score = 0;
+      var w = norm(e.w);
+      if (w === en) score = 100;
+      else if (w.indexOf(en) === 0) score = 80;
+      else if (w.indexOf(' ' + en) !== -1 || w.indexOf(en) !== -1) score = 60;
+      if (!score && ar.length > 1) {
+        var a = normAr(e.ar);
+        if (a === ar) score = 95;
+        else if (a.indexOf(ar) !== -1) score = 55;
+        else if (e.sen) {
+          for (var s = 0; s < e.sen.length; s += 1) {
+            if (normAr(e.sen[s].ar).indexOf(ar) !== -1) { score = 50; break; }
+          }
+        }
+      }
+      if (score) out.push({ e: e, s: score });
+    }
+    out.sort(function (x, y) { return y.s - x.s || (x.e.w < y.e.w ? -1 : 1); });
+    return out.map(function (o) { return o.e; });
+  }
+
+  function senseBlock(e) {
+    var out = '';
+    if (e.sen && e.sen.length) {
+      e.sen.forEach(function (s, idx) {
+        out += '<div class="sense">';
+        out += '<div class="snum">' + (idx + 1) + '</div>';
+        out += '<div class="gloss">(' + esc(s.def) + ')</div>';
+        out += '<div class="armean"><b>' + esc(s.ar) + '</b><span class="pos">' + esc(POS[s.p] || s.p || '') + '</span></div>';
+        if (s.ex) out += '<div class="exrow"><span class="ex">' + esc(s.ex) + '</span><span class="exar">' + esc(s.exAr || '') + '</span></div>';
+        out += '</div>';
+      });
+    } else {
+      out += '<div class="sense"><div class="snum">1</div>';
+      out += '<div class="gloss">(' + esc(e.def) + ')</div>';
+      out += '<div class="armean"><b>' + esc(e.ar) + '</b><span class="pos">' + esc(POS[e.p] || e.p || '') + '</span></div>';
+      if (e.ex && e.ex[0]) out += '<div class="exrow"><span class="ex">' + esc(e.ex[0]) + '</span></div>';
+      out += '</div>';
+    }
+    return out;
+  }
+
+  function entryHTML(e) {
+    var tab = state.tab;
+    var out = '<div class="pronrow"><span class="ipa">' + esc(e.ipa || '') + '</span><span class="speakers">';
+    out += '<button class="spk" data-speak="' + esc(e.w) + '" data-accent="us"><i>US</i>' + iconSpeaker() + '</button>';
+    out += '<button class="spk" data-speak="' + esc(e.w) + '" data-accent="uk"><i>UK</i>' + iconSpeaker() + '</button>';
+    out += '</span></div>';
+    if (e.dom || e.k) {
+      out += '<div class="chiprow">';
+      if (e.dom && DOM[e.dom]) out += '<span class="chip">' + esc(DOM[e.dom]) + '</span>';
+      if (e.k === 'phr') out += '<span class="chip">تعبير</span>';
+      if (e.k === 'name') out += '<span class="chip">اسم علم</span>';
+      out += '</div>';
+    }
+    if (tab === 'all' || tab === 'definition') out += senseBlock(e);
+
+    if (tab === 'all' || tab === 'definition') {
+      if (e.nt && (e.nt.pat || e.nt.err || e.nt.reg)) {
+        out += '<div class="block"><h3>Usage</h3>';
+        if (e.nt.pat) out += '<div class="kv"><span class="lbl">التركيب</span><span class="en">' + esc(e.nt.pat) + '</span></div>';
+        if (e.nt.err) out += '<div class="kv"><span class="lbl">خطأ شائع</span><span class="arl">' + esc(e.nt.err) + '</span></div>';
+        if (e.nt.reg) out += '<div class="kv"><span class="lbl">المستوى</span><span class="arl">' + esc(e.nt.reg) + '</span></div>';
+        out += '</div>';
+      }
+      if (e.reg) out += '<div class="block"><h3>Register</h3><div class="kv"><span class="arl">' + esc(e.reg) + '</span></div></div>';
+      if (e.col && e.col.length) {
+        out += '<div class="block"><h3>Collocations</h3>';
+        e.col.forEach(function (c) { out += '<div class="kv"><span class="en">' + esc(c.p) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
+        out += '</div>';
+      }
+      if (e.pre && e.pre.length) {
+        out += '<div class="block"><h3>Prepositions</h3>';
+        e.pre.forEach(function (c) { out += '<div class="kv"><span class="en">' + esc(c.p) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
+        out += '</div>';
+      }
+      if (e.der && e.der.length) out += '<div class="block"><h3>Derived</h3><div class="kv"><span class="en">' + esc(e.der.join(', ')) + '</span></div></div>';
+    }
+    if (tab === 'all' || tab === 'synonyms') {
+      if (e.syn && e.syn.length) out += '<div class="block"><h3>Synonyms</h3><div class="kv"><span class="en">' + esc(e.syn.join(', ')) + '</span></div></div>';
+      if (e.ant && e.ant.length) out += '<div class="block"><h3>Antonyms</h3><div class="kv"><span class="en">' + esc(e.ant.join(', ')) + '</span></div></div>';
+    }
+    if (tab === 'all' || tab === 'examples') {
+      var ex = e.ex || [];
+      if (ex.length) {
+        out += '<div class="block"><h3>Examples</h3>';
+        ex.forEach(function (s) { out += '<div class="kv"><span class="ex">' + esc(s) + '</span></div>'; });
+        out += '</div>';
+      }
+    }
+    out += '<p class="credit">المصادر: ويكشنري (CC BY-SA) · Tatoeba (CC BY)</p>';
+    return out;
+  }
+
+  function iconSpeaker() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor" stroke="none"/><path d="M15.2 8.6a4.4 4.4 0 010 6.8M17.6 6.2a7.6 7.6 0 010 11.6"/></svg>';
+  }
+
+  function renderSaved() {
+    var list = saved();
+    var html = '<div class="card"><div class="savedbar"><h2>الكلمات المحفوظة</h2><button type="button" data-act="close-saved">رجوع</button></div>';
+    if (!list.length) {
+      html += '<p class="empty">مفيش كلمات محفوظة. دوس النجمة جنب أي كلمة عشان تحفظها هنا.</p>';
+    } else {
+      list.forEach(function (w) {
+        var e = null;
+        for (var i = 0; i < DATA.length; i += 1) { if (DATA[i].w === w) { e = DATA[i]; break; } }
+        if (!e) return;
+        html += '<div class="sitem"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span>';
+        html += '<button class="open" type="button" data-open="' + esc(e.w) + '">افتح</button>';
+        html += '<button class="rm" type="button" data-remove="' + esc(e.w) + '">امسح</button></div>';
+      });
+    }
+    html += '<p class="count">' + list.length + ' كلمة محفوظة</p></div>';
+    return html;
+  }
+
+  function render() {
+    var host = document.getElementById('body');
+    var title = document.getElementById('topword');
+    var star = document.getElementById('star');
+    var notebook = document.getElementById('notebook');
+
+    if (state.view === 'saved') {
+      title.textContent = 'المحفوظة';
+      star.hidden = true; notebook.classList.add('on');
+      host.innerHTML = renderSaved();
+      return;
+    }
+    notebook.classList.remove('on');
+    star.hidden = false;
+    star.classList.toggle('on', state.open ? isSaved(state.open) : false);
+
+    if (state.open) {
+      var e = null;
+      for (var i = 0; i < DATA.length; i += 1) { if (DATA[i].w === state.open) { e = DATA[i]; break; } }
+      if (!e) { state.open = ''; }
+      else {
+        title.textContent = e.w;
+        host.innerHTML = '<div class="card"><p class="dictname">Mr Mohamed Said Dictionary<span>قاموس محمد سعيد الناطق</span></p>' + entryHTML(e) + '</div>';
+        return;
+      }
+    }
+
+    if (!state.q.trim()) {
+      title.textContent = 'Mr Mohamed Said';
+      host.innerHTML = '<div class="card"><p class="empty">اكتب كلمة إنجليزي أو عربي في الصندوق فوق.</p>' +
+        '<p class="count">' + DATA.length.toLocaleString('en-US') + ' كلمة في القاموس</p></div>';
+      return;
+    }
+
+    var rows = results();
+    title.textContent = state.q.trim();
+    var html = '<div class="card">';
+    if (!rows.length) {
+      html += '<p class="empty">مفيش «' + esc(state.q.trim()) + '» في القاموس.</p>';
+    } else {
+      rows.slice(0, 60).forEach(function (e) {
+        html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span><span class="d">' + esc(e.ipa || '') + '</span></div>';
+      });
+      html += '<p class="count">' + rows.length + ' نتيجة</p>';
+    }
+    html += '</div>';
+    host.innerHTML = html;
+  }
+
+  function openWord(w) {
+    state.view = 'dict';
+    state.open = w;
+    state.q = w;
+    document.getElementById('q').value = w;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function init() {
+    var deep = '';
+    try { deep = new URLSearchParams(window.location.search).get('w') || ''; } catch (e) {}
+    if (deep) { state.q = deep; document.getElementById('q').value = deep; state.open = deep; }
+    document.getElementById('q').addEventListener('input', function (ev) {
+      state.q = ev.target.value;
+      state.open = '';
+      state.view = 'dict';
+      render();
+    });
+    document.getElementById('body').addEventListener('click', function (ev) {
+      var t = ev.target.closest ? ev.target.closest('[data-open],[data-remove],[data-act]') : null;
+      if (!t) return;
+      if (t.hasAttribute('data-open')) { openWord(t.getAttribute('data-open')); return; }
+      if (t.hasAttribute('data-remove')) {
+        toggleSaved(t.getAttribute('data-remove'));
+        render();
+        return;
+      }
+      if (t.getAttribute('data-act') === 'close-saved') { state.view = 'dict'; render(); }
+    });
+    document.addEventListener('click', function (ev) {
+      var spk = ev.target.closest ? ev.target.closest('[data-speak]') : null;
+      if (spk) { speak(spk.getAttribute('data-speak'), spk.getAttribute('data-accent') || 'us'); return; }
+      var tab = ev.target.closest ? ev.target.closest('.tab') : null;
+      if (tab) {
+        state.tab = tab.getAttribute('data-tab');
+        var tabs = document.querySelectorAll('.tab');
+        for (var i = 0; i < tabs.length; i += 1) tabs[i].classList.toggle('on', tabs[i] === tab);
+        render();
+      }
+    });
+    document.getElementById('star').addEventListener('click', function () {
+      if (!state.open) return;
+      toggleSaved(state.open);
+      render();
+    });
+    document.getElementById('notebook').addEventListener('click', function () {
+      state.view = state.view === 'saved' ? 'dict' : 'saved';
+      render();
+    });
+    document.getElementById('back').addEventListener('click', function () {
+      if (state.view === 'saved') { state.view = 'dict'; render(); return; }
+      if (state.open) { state.open = ''; render(); return; }
+      document.getElementById('q').value = ''; state.q = ''; render();
+    });
+    document.getElementById('bottom-search').addEventListener('click', function () {
+      document.getElementById('q').focus();
+    });
+    document.getElementById('bottom-speak').addEventListener('click', function () {
+      if (state.open) speak(state.open, 'us');
+      else if (state.q.trim()) speak(state.q.trim(), 'us');
+    });
+    (function counters() {
+      var el = document.getElementById('counters');
+      if (!el) return;
+      var BASE = 'https://abacus.jasoncameron.dev', NS = 'mrmsaidf-dictionary';
+      var s = { visits: null, apk: null, win: null };
+      function paint() {
+        var parts = [];
+        if (s.visits !== null) parts.push('الزيارات ' + s.visits);
+        if (s.apk !== null) parts.push('تحميل أندرويد ' + s.apk);
+        if (s.win !== null) parts.push('تحميل ويندوز ' + s.win);
+        el.textContent = parts.join(' · ');
+        el.hidden = !parts.length;
+      }
+      function call(kind, key) {
+        return fetch(BASE + '/' + kind + '/' + NS + '/' + key, { cache: 'no-store' })
+          .then(function (r) { if (r.status === 404) return { value: 0 }; return r.ok ? r.json() : null; })
+          .then(function (j) { return j && typeof j.value === 'number' ? j.value : null; })
+          .catch(function () { return null; });
+      }
+      var seen = false;
+      try { seen = sessionStorage.getItem('kgd-counted') === '1'; } catch (e) {}
+      call(seen ? 'get' : 'hit', 'visits').then(function (v) { s.visits = v; paint(); });
+      try { sessionStorage.setItem('kgd-counted', '1'); } catch (e) {}
+      call('get', 'apk').then(function (v) { s.apk = v; paint(); });
+      call('get', 'win').then(function (v) { s.win = v; paint(); });
+    })();
+    render();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

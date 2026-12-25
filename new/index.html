@@ -1,263 +1,83 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<base href="../" />
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>قاموس محمد سعيد الناطق</title>
-<meta name="robots" content="noindex,nofollow" />
 <meta name="description" content="قاموس محمد سعيد الناطق: نطق الكلمة، المعنى بالعربي، أمثلة، مرادف ومضاد، وملاحظة الاستخدام." />
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="قاموس محمد سعيد الناطق" />
-<meta property="og:title" content="قاموس محمد سعيد الناطق" />
-<meta property="og:description" content="قاموس محمد سعيد الناطق: نطق الكلمة، المعنى بالعربي، أمثلة، مرادف ومضاد، وملاحظة الاستخدام." />
-<meta property="og:url" content="https://mrmsaidf.github.io/dictionary/" />
-<meta property="og:locale" content="ar_EG" />
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="قاموس محمد سعيد الناطق" />
-<meta name="twitter:description" content="قاموس محمد سعيد الناطق: نطق الكلمة، المعنى بالعربي، أمثلة، مرادف ومضاد، وملاحظة الاستخدام." />
-<meta name="kgd-build" content="213" />
-<meta name="theme-color" content="#eaf3ee" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="قاموس ناطق" />
-<link rel="manifest" href="manifest.webmanifest" />
-<link rel="apple-touch-icon" href="icon-192.png" />
-<link rel="icon" href="icon-192.png" />
-<style>
-  :root { --navy:#0e2a47; --navy2:#16385c; --gold:#c9a227; --gold2:#e9d9a0; --cream:#fbf8f1; --ink:#1b2432; --grey:#5b6572; --line:#e4e7ec; }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    background: #eef0f3;
-    color: var(--ink);
-    font-family: "Segoe UI", "Noto Naskh Arabic", "Tahoma", system-ui, -apple-system, sans-serif;
-    -webkit-text-size-adjust: 100%;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 12px 12px 28px; }
-  .card { background: #fff; border-radius: 22px; padding: 14px; box-shadow: 0 1px 3px rgba(14,42,71,.06); }
-
-  .hero { background: linear-gradient(155deg,#0e2a47 0%,#16385c 100%); color:#fff; border-radius:18px; padding:18px 18px 22px; position:relative; overflow:hidden; }
-  .hero::after { content:""; position:absolute; inset-inline:0; bottom:0; height:3px; background:linear-gradient(90deg,#c9a227,#e9d9a0,#c9a227); }
-  .brand { display:flex; align-items:center; gap:10px; }
-  .badge { width:38px; height:38px; min-width:38px; border-radius:50%; border:1.5px solid var(--gold); display:inline-flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:700; letter-spacing:.06em; color:var(--gold2); direction:ltr; }
-  .brand-txt { display:flex; flex-direction:column; line-height:1.3; }
-  .brand-txt b { font-size:12.5px; font-weight:600; color:#f3e6be; }
-  .brand-txt i { font-style:normal; font-size:11.5px; color:#b9c6d6; }
-  h1 { font-size:27px; margin:16px 0 5px; line-height:1.25; }
-  .sub { margin:0; font-size:13px; color:#c6d2e0; }
-
-  .search { margin:16px 0 6px; }
-  .field { display:flex; align-items:center; gap:9px; background:#fff; border:1.5px solid #dde2e9; border-radius:14px; padding:0 12px; height:54px; }
-  .field:focus-within { border-color:var(--gold); box-shadow:0 0 0 3px rgba(201,162,39,.16); }
-  .field svg { color:#8a94a3; flex:none; }
-  #q { flex:1; min-width:0; border:0; outline:0; font:inherit; font-size:16px; background:transparent; color:var(--ink); }
-  #q::placeholder { color:#9aa3b0; }
-  .clear { width:28px; height:28px; min-width:28px; border-radius:50%; border:0; background:#eef1f5; color:var(--grey); font-size:18px; line-height:1; cursor:pointer; display:none; }
-  .clear.on { display:block; }
-
-  .seg { display:flex; gap:6px; margin-top:10px; background:#f2f4f7; border-radius:12px; padding:4px; }
-  .seg button { flex:1; border:0; background:transparent; border-radius:9px; padding:10px 6px; font:inherit; font-size:13.5px; font-weight:600; color:var(--grey); cursor:pointer; }
-  .seg button.on { background:var(--navy); color:#fff; }
-
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .chips button { border:1px solid #dde2e9; background:#fff; color:#3a4453; border-radius:999px; padding:7px 13px; font:inherit; font-size:13px; cursor:pointer; }
-  .chips button.on { background:#f3e6be; border-color:var(--gold); color:var(--navy); font-weight:600; }
-  .chips.sub button { padding:5px 11px; font-size:12.5px; }
-  .count { margin:12px 0 0; font-size:13px; color:var(--grey); }
-
-  ul.list { list-style:none; margin:10px 0 0; padding:0; }
-  li.row { border-bottom:1px solid #edeff3; }
-  li.row:first-child { border-top:1px solid #edeff3; }
-  .rowline { display:flex; align-items:center; gap:4px; min-height:64px; }
-  .wordbtn { flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:3px; background:none; border:0; padding:11px 2px; text-align:start; font:inherit; color:inherit; cursor:pointer; }
-  .en { font-size:18px; font-weight:700; color:var(--navy); line-height:1.2; direction:ltr; }
-  .ar { font-size:14px; color:var(--grey); line-height:1.45; }
-  .play { width:40px; height:40px; min-width:40px; border-radius:50%; border:1px solid #e4d9b8; background:#fff; color:var(--navy); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
-  .play.on { background:var(--gold); border-color:var(--gold); color:#fff; }
-  .play.sm { width:32px; height:32px; min-width:32px; }
-  .chev { display:inline-flex; color:#b7bfc9; }
-  .chev.open { transform:rotate(-90deg); }
-
-  .entry { background:var(--cream); border-inline-start:3px solid var(--gold); border-radius:12px; padding:14px; margin:0 0 14px; display:flex; flex-direction:column; gap:10px; }
-  .entry-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  .say { display:inline-flex; align-items:center; gap:8px; background:var(--navy); color:#fff; border:0; border-radius:999px; padding:10px 17px; min-height:44px; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
-  .say.on { background:var(--gold); color:var(--navy); }
-  .src { font-size:11.5px; padding:4px 9px; border-radius:999px; background:#e9ecf1; color:var(--grey); }
-  .src.unit { background:#f3e6be; color:#7a5e12; }
-  .line { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
-  .key { font-size:12px; color:#8a94a3; min-width:46px; }
-  .val { font-size:15.5px; }
-  .ipa { font-size:15px; color:var(--navy); direction:ltr; }
-  .tag { font-size:11px; padding:2px 8px; border:1px solid #e2d6b4; border-radius:999px; color:#8a6d1f; background:#fff; }
-  .antar { font-size:13px; color:var(--grey); }
-  .cols { display:flex; flex-direction:column; gap:6px; }
-  .col { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
-  .col span[dir=ltr] { font-size:14.5px; direction:ltr; text-align:left; }
-  .colar { font-size:13px; color:var(--grey); }
-  .exs { display:flex; flex-direction:column; gap:7px; }
-  .ex { display:flex; align-items:center; gap:8px; }
-  .ex span { flex:1; font-size:14px; line-height:1.6; direction:ltr; text-align:left; }
-  .note { margin:0; font-size:12px; line-height:1.6; color:#8a94a3; }
-
-  .more { display:block; width:100%; margin:14px 0 0; padding:13px; border:1px solid #dde2e9; background:#fff; border-radius:12px; font:inherit; font-size:14px; font-weight:600; color:var(--navy); cursor:pointer; }
-  .empty { padding:14px 0 4px; font-size:14.5px; color:var(--grey); }
-  .quiet { margin:16px 4px 0; text-align:center; font-size:13.5px; line-height:1.6; color:#5b6b73; }
-  .hint { margin:8px 0 0; font-size:12.5px; line-height:1.6; color:#7a5e12; background:#fbf6e4; border-radius:10px; padding:8px 11px; display:none; }
-
-  .foot { margin-top:26px; padding-top:18px; border-top:1px solid var(--line); }
-  .foot .badge { border-color:var(--gold); color:#8a6d1f; }
-  .foot .brand-txt b { color:var(--navy); font-size:12px; }
-  .foot .brand-txt i { color:#8a94a3; }
-  .foot p { margin:10px 0 0; font-size:12px; line-height:1.7; color:#8a94a3; }
-
-  /* ---- mint / orange skin (matches the live web dictionary) ---- */
-  :root { --navy:#122b33; --navy2:#1c3a44; --gold:#d98a12; --gold2:#f0b862; --cream:#f7fbf8; --ink:#122b33; --grey:#4b5f66; --line:#dfe9e2; }
-  body { background:#eaf3ee; font-family: Cairo, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; }
-  .card { background:#eaf3ee; box-shadow:none; border-radius:18px; padding:18px; }
-  .hero { background:none; color:#122b33; padding:6px 0 14px; text-align:center; border-radius:0; }
-  .hero::after { display:none; }
-  .title { font-family: Georgia, "Times New Roman", serif; font-size:30px; font-weight:700; color:#122b33; margin:0; line-height:1.2; }
-  .title span { color:#d98a12; }
-  .title-ar { font-size:17px; font-weight:800; margin:8px 0 0; color:#122b33; }
-  .sub { color:#4b5f66; font-size:13px; margin:8px 0 0; }
-  .field { background:#fff; border:0; border-radius:16px; box-shadow:0 1px 3px rgba(0,0,0,.08); height:56px; }
-  .field:focus-within { box-shadow:0 0 0 3px rgba(217,138,18,.18); }
-  #q { font-family: Georgia, "Times New Roman", serif; font-size:17px; color:#122b33; }
-  .seg { background:#fff; }
-  .seg button.on { background:#d98a12; color:#fff; }
-  .chips button { background:#fff; border-color:#dbe7df; color:#2c464e; }
-  .chips button.on { background:#d98a12; border-color:#d98a12; color:#fff; }
-  .count { color:#4b5f66; }
-  .en { color:#122b33; }
-  .play { border-color:#dbe7df; color:#122b33; }
-  .play.on { background:#d98a12; border-color:#d98a12; color:#fff; }
-  .entry { background:#fff; border-inline-start:3px solid #d98a12; border-radius:14px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
-  .say { background:#d98a12; color:#fff; }
-  .say.on { background:#122b33; color:#fff; }
-  .src { background:#eef4f0; color:#4b5f66; }
-  .src.unit { background:#f6e6c8; color:#8a5a05; }
-  .tag { border-color:#dbe7df; color:#8a5a05; background:#fff; }
-  .ipa { color:#b06f0c; }
-  .ex span { color:#24393f; }
-  .ex .mine { flex:0 0 auto; font-size:10px; color:#6b7f76; border:1px solid #cddbd2; border-radius:6px; padding:1px 5px; white-space:nowrap; }
-  .more { border-color:#dbe7df; color:#122b33; }
-  .foot { border-top-color:#dfe9e2; }
-  .foot .brand-txt b { color:#122b33; }
-  .foot .badge { border-color:#d98a12; color:#8a5a05; }
-
-  .en { line-height:1.25; }
-  .rowipa { font-family: Georgia, serif; font-size: 12.5px; color: #b06f0c; line-height: 1.3; }
-  .rowdef { display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; font-size:12.5px; line-height:1.45; color:#6b7f76; text-align:start; max-width:100%; }
-  .wordbtn { padding: 12px 2px; gap: 2px; }
-  .foot p { text-align:center; font-size:11px; color:#5f6f66; }
-  .credit { margin:2px 0 0; font-size:11px; color:#5f6f66; }
-
-  .dom { display:inline-block; margin-inline-start:6px; padding:1px 7px; border-radius:999px; font-size:11px; line-height:1.6; color:#2f5a6b; background:#e8f1f4; border:1px solid #cfe0e6; white-space:nowrap; }
-  .kind { display:inline-block; margin-inline-start:6px; padding:1px 7px; border-radius:999px; font-size:11px; line-height:1.6; color:#6b5b3e; background:#f3ead9; border:1px solid #e4d6bd; white-space:nowrap; }
-  .install { margin:22px 2px 6px; text-align:center; }
-  .install-h { margin:0 0 12px; font-size:13px; color:#8a94a3; }
-
-  .install-apk { display:inline-block; margin:0 0 10px; padding:11px 18px; border-radius:12px; background:#0e2a47; color:#f3e6be; font-size:14px; text-decoration:none; }
-
-  .apk-help { margin:8px 6px 0; padding:10px 13px; text-align:right; background:#fdf8ec; border:1px solid #ecdfc2; border-radius:12px; }
-  .apk-help p { margin:0 0 6px; font-size:12.5px; line-height:1.85; color:#5a4a2c; }
-  .apk-help p:last-child { margin-bottom:0; }
-  .install-apk, .install-win { display:inline-flex; align-items:center; gap:7px; }
-  .install-apk svg, .install-win svg { flex:none; }
-  .install-win { margin:12px 0 0; padding:10px 16px; border-radius:12px; border:1.5px solid #d9c48a; background:#fffdf6; color:#6b5320; font-size:13.5px; text-decoration:none; }
-  .install-win:hover { background:#fdf6e3; }
-  .winver { display:inline-block; margin-inline-start:7px; padding:0 7px; border-radius:999px; background:rgba(243,230,190,.22); border:1px solid rgba(243,230,190,.45); font-size:11.5px; vertical-align:1px; }
-  .install-win-zip { margin:8px 6px 0; font-size:12px; }
-  .install-win-zip a { color:#5a6b7d; text-decoration:underline; }
-  .upd[hidden] { display:none; }
-  .upd { position:fixed; inset-inline:12px; bottom:12px; z-index:40; max-width:520px; margin:0 auto; background:#fdf8ec; border:1px solid #f3ead9; border-radius:14px; box-shadow:0 6px 18px rgba(14,42,71,.14); padding:12px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13.5px; }
-  .upd-t { flex:1 1 200px; display:flex; flex-direction:column; gap:2px; }
-  .upd-t b { font-weight:700; color:#0e2a47; }
-  .upd-n { color:#5a6b7d; font-size:12.5px; }
-  .upd-go { flex:none; border:0; border-radius:10px; background:#0e2a47; color:#f3e6be; font:inherit; font-size:13px; font-weight:600; padding:8px 14px; cursor:pointer; }
-  .upd-x { flex:none; border:0; background:transparent; color:#8a94a3; font-size:18px; line-height:1; padding:2px 4px; cursor:pointer; }
-  .install-win-note { margin:6px 6px 0; font-size:12px; line-height:1.7; color:#5b6b73; }
-  .irrtile { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:14px 2px 4px; padding:13px 16px; border-radius:14px; background:#fdf8ec; border:1px solid #ecdfc2; color:#6b5320; font-size:14px; text-decoration:none; }
-  .irrtile:active { background:#f8efd9; }
-  .irrtile-t { font-weight:600; }
-  .irrtile svg { color:#b98a2f; flex:none; }
-  .reportwrap { margin:10px 0 0; text-align:center; }
-  .reportbtn { border:1px solid #d9c48a; background:#fffdf6; color:#6b5320; font:inherit; font-size:13px; padding:9px 14px; border-radius:11px; cursor:pointer; }
-  .reportbtn[disabled] { opacity:.7; cursor:default; }
-  .reportlink { margin:16px 0 0; text-align:center; font-size:12px; }
-  .reportlink a { color:#5b6b73; text-decoration:none; border-bottom:1px dotted #b9c2cb; }
-  .counters { margin:14px 0 0; text-align:center; font-size:12px; color:#8a94a3; }
-  .channels { margin:26px auto 8px; text-align:center; }
-  .channels-t { margin:0 0 10px; font-size:12px; color:#4b5f66; }
-  .channels-row { display:flex; gap:20px; justify-content:center; align-items:flex-start; }
-  .ch { display:flex; flex-direction:column; align-items:center; text-decoration:none; }
-  .ch img { width:104px; height:104px; display:block; background:#fff; border-radius:8px; }
-  .ch-name { margin-top:6px; font-size:12px; color:#6b5a3c; }
-  .ch-handle { margin-top:2px; font-size:10.5px; color:#5b6b73; }
-  @media (max-width:340px) { .channels-row { flex-direction:column; align-items:center; } }
-  .notes .col { align-items:flex-start; }
-  .notel { font-size:12px; color:#8a7a5e; min-width:62px; }
-  .notev { font-size:14px; color:#3f3a33; line-height:1.7; }
-  .xr { font:inherit; color:#2f6b4f; background:none; border:none; border-bottom:1px dotted #2f6b4f; padding:0 2px; margin-inline-end:8px; cursor:pointer; }
-  .verlink { margin:6px 0 0; font-size:12px; }
-  .verlink a { color:#2f6b4f; text-decoration:none; border-bottom:1px dotted #2f6b4f; }
-
-  .cols.notes.senses { display:block; }
-  .cols.notes.senses > .key { display:block; margin-bottom:2px; }
-  .sense { display:block; padding:7px 0 7px; border-top:1px solid #f1e8d6; }
-  .sense:first-of-type { border-top:0; }
-  .sense .notel { display:inline-block; min-width:0; font-weight:700; color:#8a7a5e; }
-  .sense .notev { display:block; margin-top:1px; }
-  .sense-ar { display:block; font-size:15px; font-weight:700; color:#0e2a47; margin-top:2px; }
-  .sense-ex { display:block; font-size:13.5px; color:#3f5163; margin-top:3px; }
-  .sense-ex-ar { display:block; font-size:13.5px; color:#5a6b7d; }
-  .moved { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; padding:11px 14px; border-radius:14px; background:#fdf8ec; border:1px solid #ecdfc2; color:#6b5320; font-size:13px; }
-  .moved[hidden] { display:none; }
-  .moved a { flex:none; background:#0e2a47; color:#f3e6be; text-decoration:none; padding:7px 13px; border-radius:10px; font-size:12.5px; white-space:nowrap; }
-  /* quiet install footer */
-  .install { margin:26px 2px 0; text-align:center; }
-  .install-h { display:none; }
-  .install-apk, .install-win { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:9px; font-size:12px; font-weight:600; margin:0 4px; }
-  .install-apk { background:#0e2a47; color:#f3e6be; }
-  .install-win { background:transparent; border:1px solid #d9c48a; color:#6b5320; }
-  .apk-more { margin:8px auto 0; max-width:430px; font-size:11.5px; color:#8a94a3; }
-  .apk-more summary { cursor:pointer; list-style:none; }
-  .apk-more summary::-webkit-details-marker { display:none; }
-  .apk-more p { margin:6px 0 0; font-size:11.5px; line-height:1.75; color:#8a94a3; text-align:start; }
-  .counters { font-size:11px; margin:10px 0 0; color:#4b5f66; }
-  .channels { margin:22px auto 8px; }
-  .sense-ar { color:#0f3f63 !important; }
-  .sense-ex-ar { color:#0f3f63 !important; }
-</style>
+<meta name="theme-color" content="#1a73c7" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-<link rel="stylesheet" href="preview.css?v=1" />
+<link rel="stylesheet" href="style.css?v=1" />
 </head>
 <body>
+
+<header class="bar">
+  <span class="ms">MS</span>
+  <div class="word" id="topword">Mr Mohamed Said</div>
+  <button class="star" id="star" aria-label="احفظ الكلمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 4l2.4 5 5.6.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.6-.8z"/></svg></button>
+  <button id="notebook" aria-label="الكلمات المحفوظة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17h14"/></svg></button>
+</header>
+
+<nav class="tabs">
+  <button class="tab on" data-tab="all">All</button>
+  <button class="tab" data-tab="definition">Definition</button>
+  <button class="tab" data-tab="synonyms">Synonyms</button>
+  <button class="tab" data-tab="examples">Examples</button>
+</nav>
+
+<div class="searchbar">
+  <div class="field">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+    <input id="q" type="search" placeholder="اكتب كلمة إنجليزي أو عربي" aria-label="ابحث عن كلمة" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" />
+  </div>
+</div>
+
+<main class="sheet"><div id="body"></div></main>
+
+<footer class="foot">
+  <div class="pills">
+    <a class="pill apk" href="../dictionary.apk" download><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>تطبيق أندرويد</a>
+    <a class="pill win" href="../dictionary-windows.zip" download><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M4 6h7v5H4zM13 6h7v5h-7zM4 13h7v5H4zM13 13h7v5h-7z"/></svg>نسخة ويندوز</a>
+  </div>
+  <a class="irrlink" href="../irregular.html">الأفعال غير المنتظمة</a>
+  <p class="reportlink"><a href="#" id="report">أبلغ عن كلمة غير موجودة</a></p>
+  <div class="qrs">
+    <a class="qr" href="https://www.youtube.com/@MrMohamed88" target="_blank" rel="noopener"><img src="../qr-kids.png" alt="قناة الصغار" width="82" height="82" loading="lazy" /><span>قناة الصغار</span></a>
+    <a class="qr" href="https://www.youtube.com/@MrMohamedSaidEdu" target="_blank" rel="noopener"><img src="../qr-big.png" alt="قناة الكبار" width="82" height="82" loading="lazy" /><span>قناة الكبار</span></a>
+  </div>
+  <p class="counters" id="counters" hidden></p>
+</footer>
+
+<div class="bottom">
+  <button id="back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button id="bottom-speak" aria-label="اسمع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor" stroke="none"/><path d="M15.2 8.6a4.4 4.4 0 010 6.8M17.6 6.2a7.6 7.6 0 010 11.6"/></svg></button>
+  <button class="round" id="bottom-search" aria-label="ابحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+  <button id="bottom-saved" aria-label="المحفوظة" hidden></button>
+  <button aria-label="أعلى الصفحة" id="bottom-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+</div>
+
+<script src="../data.js?v=213"></script>
+<script src="app.js?v=1"></script>
 <script>
-window.addEventListener('error', function () {
-  var el = document.getElementById('boot-error');
-  if (el) el.style.display = 'block';
-});
-setTimeout(function () {
-  if (!window.KGD_DATA) {
-    var el = document.getElementById('boot-error');
-    if (el) el.style.display = 'block';
-  }
-}, 2500);
+document.getElementById('bottom-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+(function () {
+  var REPORT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeIHysH-GkgPM_jl48vlZRiGcP38TeRs2P5Omy4fMCjAW9lBQ/formResponse';
+  var REPORT_FIELD = 'entry.1415927539';
+  document.getElementById('report').addEventListener('click', function (ev) {
+    ev.preventDefault();
+    var w = window.prompt('اكتب الكلمة اللي مش لاقيها');
+    if (!w) return;
+    fetch(REPORT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: REPORT_FIELD + '=' + encodeURIComponent(w.slice(0, 60))
+    }).catch(function () {});
+    alert('شكرًا، وصلت الكلمة.');
+  });
+})();
 </script>
-<div class="wrap">
-    <div class="card" id="app"></div>
-  <div id="boot-error" style="display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fff;color:#122b33;font-size:13px;line-height:1.7">محتاج نت أول مرة عشان التطبيق يحمّل القاموس. افتح الصفحة والنت شغال مرة واحدة، وبعدها هيشتغل من غير نت.</div>
-</div>
-<script src="data.js?v=213"></script>
-<script src="app.js?v=213"></script>
-<div class="upd" id="upd" hidden>
-  <div class="upd-t"><b id="upd-text"></b><span class="upd-n" id="upd-note" hidden></span></div>
-  <button type="button" class="upd-go" id="upd-go"></button>
-  <button type="button" class="upd-x" id="upd-x" aria-label="اقفل التنبيه">×</button>
-</div>
 </body>
 </html>
