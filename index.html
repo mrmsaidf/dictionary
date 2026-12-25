@@ -20,13 +20,13 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="icon" href="icon-192.png" />
-<meta name="kgd-build" content="240" />
+<meta name="kgd-build" content="241" />
 
 <meta name="theme-color" content="#1a73c7" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-<link rel="stylesheet" href="style.css?v=240" />
+<link rel="stylesheet" href="style.css?v=241" />
 <script>/* inside the app shell the download bits are pointless */
 (function () { try { if (/[?&]app=1(?:&|#|$)/.test(location.search)) { document.documentElement.className += " inapp"; } } catch (e) {} })();
 </script>
@@ -84,14 +84,14 @@
    claims the open page and drops every older cache. */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=240', { scope: './' }).then(function (reg) {
+    navigator.serviceWorker.register('sw.js?v=241', { scope: './' }).then(function (reg) {
       try { reg.update(); } catch (e) {}
     }).catch(function () {});
   });
 }
 </script>
-<script src="./data.js?v=240"></script>
-<script src="app.js?v=240"></script>
+<script src="./data.js?v=241"></script>
+<script src="app.js?v=241"></script>
 <script>
 
 (function () {
@@ -246,38 +246,16 @@ if ('serviceWorker' in navigator) {
 </script>
 
 <script>
-/* Kill a stale worker and its caches so a returning visitor never sees the old page. */
+/* Clean old caches so a returning visitor is served the live page.
+   No reload and no unregister here: reloading from script is what makes a flash
+   worse, so this only deletes caches that are not the current one. */
 (function () {
   try {
-    if (!('serviceWorker' in navigator)) return;
-    var VER = '240', CACHE = 'kgd-v240', KEY = 'kgd-swfix-' + VER, busy = false;
-    function purge() {
-      try {
-        if (!window.caches) return Promise.resolve();
-        return caches.keys().then(function (keys) {
-          return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
-        });
-      } catch (e) { return Promise.resolve(); }
-    }
-    function fix() {
-      if (busy) return;
-      busy = true;
-      try { if (sessionStorage.getItem(KEY)) return; sessionStorage.setItem(KEY, '1'); } catch (e) { return; }
-      purge().then(function () { window.location.reload(); }).catch(function () {});
-    }
-    purge();
-    var c = navigator.serviceWorker.controller;
-    if (!c) return;
-    var answered = false;
-    try {
-      var ch = new MessageChannel();
-      ch.port1.onmessage = function (e) {
-        answered = true;
-        if (!e.data || String(e.data.v) !== VER) fix();
-      };
-      c.postMessage({ ping: 1 }, [ch.port2]);
-    } catch (e) { fix(); return; }
-    setTimeout(function () { if (!answered) fix(); }, 900);
+    if (!window.caches) return;
+    var CACHE = 'kgd-v241';
+    caches.keys().then(function (keys) {
+      keys.filter(function (k) { return k !== CACHE; }).forEach(function (k) { caches.delete(k); });
+    }).catch(function () {});
   } catch (e) {}
 })();
 </script>
