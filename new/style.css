@@ -176,7 +176,7 @@ button{font:inherit}
 }
 .railw{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:26px;font-weight:600;color:var(--ink);direction:ltr}
 .railipa{margin:2px 0 10px;font-family:"Source Serif 4",Georgia,serif;font-size:14px;color:var(--grey);direction:ltr}
-.railspk{display:flex;gap:12px;margin:0 0 12px}
+.railspk{display:flex;gap:12px;margin:0 0 12px;direction:ltr}
 .railbtn{display:block;width:100%;margin:0 0 8px;padding:8px 10px;font:inherit;font-size:13px;color:#0e2a47;background:#fff;border:1px solid var(--line);border-radius:9px;cursor:pointer;text-align:center}
 .railbtn:hover{border-color:#1a73c7;color:#0b4f8f}
 .railjump{display:inline-block;margin:2px 0 6px;padding:5px 10px;font:inherit;font-size:12px;color:var(--chipink);background:var(--chipbg);border:1px solid var(--chipbd);border-radius:999px;cursor:pointer}
