@@ -1,0 +1,205 @@
+/* قاموس محمد سعيد الناطق - the reading design served at /dictionary/new/ */
+:root{
+  --blue:#1a73c7; --ink:#16171a; --ar:#0f3f63; --grey:#4b5057; --line:#e3e3de;
+  --paper:#fff; --bg:#e8eef7; --chipbg:#eaf2fb; --chipbd:#cfe0f4; --chipink:#155ea6;
+}
+*{box-sizing:border-box}
+html{margin:0;padding:0;background:#dbe3ee}
+/* One column, phone width, centred: the browser version reads like the phone version
+   instead of stretching across a wide desktop screen. */
+body{margin:0;padding:0 0 56px;background:var(--bg);max-width:none;width:100%;min-height:100vh}
+body{font-family:"Noto Naskh Arabic","Segoe UI",serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit}
+
+.bar{background:var(--blue);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 16px;position:sticky;top:0;z-index:20;direction:ltr}
+.bar .ms{width:30px;height:30px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;letter-spacing:.04em;flex:none}
+.bar .word{flex:1;font-family:"Source Serif 4",Georgia,serif;font-size:23px;font-weight:600;direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar button{background:none;border:0;color:#fff;padding:5px;cursor:pointer;display:inline-flex;border-radius:8px}
+.bar button.on{background:rgba(255,255,255,.22)}
+.bar svg{width:23px;height:23px}
+.bar .star.on svg{fill:#ffd75e;stroke:#ffd75e}
+
+.tabs{direction:ltr;display:flex;gap:24px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;overflow:auto;position:sticky;top:54px;z-index:19}
+.tab{border:0;background:none;font-family:"Source Serif 4",Georgia,serif;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);padding:14px 0 11px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+.tab.on{color:var(--ink);border-bottom-color:var(--blue);font-weight:700}
+
+.searchbar{background:transparent;padding:14px 16px 12px;display:flex;justify-content:center}
+.field{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #1a73c7;border-radius:22px;padding:0 14px;height:40px;width:100%;max-width:330px;box-shadow:0 2px 6px rgba(26,115,199,.14)}
+.field svg{color:#1a73c7;flex:none;width:17px;height:17px}
+#q{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:"Source Serif 4",Georgia,serif;font-size:15.5px;color:#12395f}
+#q::placeholder{color:#5b7ea6}
+
+.sheet{max-width:none;margin:0;width:100%}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:14px;padding:18px 18px 22px}
+.dictname{font-family:"Source Serif 4",Georgia,serif;font-size:18px;font-weight:700;color:var(--blue);margin:0;text-align:start}
+.dictname span{display:block;font-family:"Noto Naskh Arabic",serif;font-size:13px;color:var(--grey);font-weight:400;margin-top:1px}
+.pronrow{direction:ltr;display:flex;align-items:center;gap:14px;margin:10px 0 16px}
+.ipa{font-family:"Source Serif 4",Georgia,serif;font-size:17px;color:var(--grey)}
+.speakers{direction:ltr;display:flex;gap:14px;margin-inline-start:auto}
+.spk{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--blue);font-family:"Source Serif 4",Georgia,serif;font-size:14px;cursor:pointer;padding:2px}
+.spk svg{width:20px;height:20px}
+.spk.on{color:#0b4f8f}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip{font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--chipbg);color:var(--chipink);border:1px solid var(--chipbd)}
+
+.sense{direction:ltr;padding:15px 0 16px;border-top:1px solid var(--line)}
+.sense:first-of-type{border-top:0;padding-top:2px}
+.snum{font-family:"Source Serif 4",Georgia,serif;font-size:15px;font-weight:700;color:var(--grey)}
+.gloss{font-family:"Source Serif 4",Georgia,serif;font-size:16.5px;line-height:1.55;color:var(--ink);text-align:left;margin:4px 0 9px}
+.armean{direction:rtl;display:flex;align-items:baseline;justify-content:flex-end;gap:8px;margin:0 0 9px}
+.armean b{font-family:"Noto Naskh Arabic",serif;font-size:20px;font-weight:700;color:var(--ar)}
+.pos{font-family:"Source Serif 4",Georgia,serif;font-size:13px;color:var(--grey);font-style:italic}
+.exrow{direction:ltr;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.ex{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.6;color:var(--ink)}
+.exar{font-family:"Noto Naskh Arabic",serif;font-size:16.5px;color:var(--ar);line-height:1.8}
+
+.block{border-top:1px solid var(--line);padding:13px 0 3px;max-width:720px;margin-left:auto;margin-right:0}
+.block h3{margin:0 0 7px;font-family:"Source Serif 4",Georgia,serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);font-weight:700}
+.kv{display:flex;gap:10px;align-items:baseline;padding:2px 0;flex-wrap:wrap}
+.kv .en{font-family:"Source Serif 4",Georgia,serif;font-size:14.5px;color:var(--ink);direction:ltr;unicode-bidi:isolate;text-align:left}
+.kv .arl{font-family:"Noto Naskh Arabic",serif;font-size:14.5px;color:var(--ar);direction:rtl}
+.kv .lbl{font-size:12px;color:var(--grey);min-width:74px}
+.credit{margin:12px 0 0;font-size:11.5px;color:var(--grey)}
+
+.rowline{display:flex;align-items:baseline;gap:10px;padding:13px 2px;border-top:1px solid var(--line);cursor:pointer}
+.rowline:first-child{border-top:0}
+.rowline .w{font-family:"Source Serif 4",Georgia,serif;font-size:19px;font-weight:600;color:var(--ink);direction:ltr}
+.rowline .a{font-family:"Noto Naskh Arabic",serif;font-size:15px;color:var(--ar)}
+.rowline .d{margin-inline-start:auto;font-size:12px;color:var(--grey)}
+.empty{padding:18px 2px;font-size:14.5px;color:var(--grey)}
+.emptycard{padding:14px 16px 15px;margin:12px 14px}
+.emptycard .empty{padding:0;margin:0;line-height:1.75}
+.count{font-size:12px;color:var(--grey);margin:10px 0 0}
+
+.foot{background:#fff;border-top:1px solid var(--line);margin-top:10px;padding:16px 16px 24px;text-align:center}
+.pills{display:flex;gap:8px;justify-content:center;margin-bottom:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 11px;border-radius:8px;text-decoration:none}
+.pill.apk{background:#0e2a47;color:#f3e6be}
+.pill.win{border:1px solid #d9c48a;color:#6b5320}
+.qrs{display:flex;gap:24px;justify-content:center;margin-top:4px}
+.qr{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none}
+.qr img{width:82px;height:82px;display:block;border-radius:4px}
+.qr span{font-size:11.5px;color:var(--grey)}
+.counters{margin:10px 0 0;font-size:11.5px;color:var(--grey)}
+.reportlink{margin:8px 0 0;font-size:12px}
+.reportlink a{color:var(--grey);text-decoration:none;border-bottom:1px dotted #b7b7b0}
+.irrlink{display:block;margin:10px 0 0;font-size:12.5px;color:var(--chipink);text-decoration:none}
+
+.bottom{direction:ltr;position:fixed;bottom:0;left:0;right:0;margin:0;max-width:none;background:var(--blue);display:flex;align-items:center;justify-content:space-between;padding:9px 18px;z-index:20}
+.bottom button{background:none;border:0;color:#fff;display:inline-flex;align-items:center;padding:4px;cursor:pointer}
+.bottom svg{width:22px;height:22px}
+.round{width:56px;height:42px;border-radius:20px;background:rgba(255,255,255,.22);display:inline-flex;align-items:center;justify-content:center}
+.round svg{width:25px;height:25px}
+.savedbar{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.savedbar h2{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:17px;color:var(--ink)}
+.savedbar button{margin-inline-start:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;color:var(--grey);cursor:pointer}
+.sitem{display:flex;align-items:baseline;gap:10px;padding:12px 2px;border-top:1px solid var(--line)}
+.sitem:first-child{border-top:0}
+.sitem .w{font-family:"Source Serif 4",Georgia,serif;font-size:18px;font-weight:600;direction:ltr}
+.sitem .a{font-family:"Noto Naskh Arabic",serif;font-size:15px;color:var(--ar)}
+.sitem .open{margin-inline-start:auto;border:0;background:none;color:var(--blue);font-size:12.5px;cursor:pointer}
+.sitem .rm{border:0;background:none;color:#a33;font-size:12.5px;cursor:pointer}
+
+@media (max-width:560px){
+  .bar .word{font-size:20px}
+  .card{margin:10px;padding:15px}
+  .gloss{font-size:16px}
+  .armean b{font-size:19px}
+  .ex{font-size:15px}
+  .tabs{gap:18px;top:50px}
+}
+
+/* the tab row only exists while a word is open */
+.tabs[hidden]{display:none}
+
+/* the irregular-verbs page reuses this sheet at the site root */
+.bar a.barback{background:none;border:0;color:#fff;padding:5px;display:inline-flex;border-radius:8px;text-decoration:none}
+.bar a.barback svg{width:23px;height:23px}
+.bar .word.ar{font-family:"Noto Naskh Arabic",serif;font-size:20px;direction:rtl;text-align:start;font-weight:700}
+.irrletter{text-align:right;margin:20px 0 7px;font-family:"Source Serif 4",Georgia,serif;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--chipink);font-weight:700}
+.irrtable{width:100%;max-width:720px;margin-left:auto;margin-right:0;border-collapse:collapse;table-layout:fixed}
+.irrtable th{font-family:"Source Serif 4",Georgia,serif;font-size:10.5px;letter-spacing:.03em;color:var(--grey);font-weight:700;text-align:right;padding:0 4px 8px;border-bottom:1px solid var(--line);white-space:normal;line-height:1.3}
+.irrtable td{padding:9px 4px;border-top:1px solid var(--line);font-size:14.5px;vertical-align:baseline;white-space:normal;overflow-wrap:break-word}
+.irrtable tr:first-child td{border-top:0}
+.irrtable td.en{font-family:"Source Serif 4",Georgia,serif;direction:ltr;text-align:left;color:var(--ink);overflow-wrap:anywhere}
+.irrtable td.ar{font-family:"Noto Naskh Arabic",serif;color:var(--ar);text-align:right;overflow-wrap:anywhere}
+.irrtable td.w{font-family:"Source Serif 4",Georgia,serif;font-size:15.5px;font-weight:600;direction:ltr;text-align:left;color:var(--ink)}
+@media (max-width:560px){.irrtable th,.irrtable td{padding-inline:3px}.irrtable td{font-size:13.5px}.irrtable td.w{font-size:14.5px}.irrtable td.ar{font-size:13.5px}.card{padding:14px 10px 18px}}
+
+/* English sentences keep their direction and punctuation inside RTL blocks */
+.ex,.kv .ex,.block .ex{direction:ltr;unicode-bidi:isolate;text-align:left;display:inline-block}
+.kv{direction:rtl}
+.exline{justify-content:flex-end}
+
+/* WebView2 hint under the Windows pill: small and quiet, but readable */
+.winnote{margin:9px 2px 0;font-size:12px;line-height:1.85;color:#6b737d;text-align:center}
+.winnote a{color:#1c66b8;text-decoration:underline}
+
+/* words you can tap inside a definition, an example or a list of synonyms */
+.tw{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:3px;transition:background .12s,color .12s}
+.tw:hover,.tw:focus-visible{color:#0b4f8f;background:rgba(26,115,199,.10)}
+.tw:active{background:rgba(26,115,199,.18)}
+.tapchip{background:none;border:0;padding:1px 2px;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:4px;transition:background .12s,color .12s}
+.tapchip:hover,.tapchip:focus-visible{color:#0b4f8f;background:rgba(26,115,199,.10)}
+.tapchip:active{background:rgba(26,115,199,.18)}
+.phrase .tw{margin:0}
+.sep{color:var(--grey)}
+.missnote{margin:8px 0 0;font-size:12.5px;line-height:1.8;color:var(--grey)}
+/* one reading column: the whole entry hugs the right edge at 720px */
+.dictname,.pronrow,.chiprow,.sense,.block,.credit{max-width:720px;margin-left:auto;margin-right:0}
+.inapp .pills,.inapp .winnote{display:none}
+
+/* كلمة اليوم */
+.wodlabel{margin:0 0 6px;font-size:11px;letter-spacing:.10em;color:var(--grey);font-weight:700}
+.wodrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wodw{font-family:"Source Serif 4",Georgia,serif;font-size:20px;font-weight:600;color:var(--ink);direction:ltr}
+.woda{font-family:"Noto Naskh Arabic",serif;font-size:16px;color:var(--ar)}
+.wodex{margin:6px 0 0;font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.5;color:var(--ink)}
+/* smaller download area */
+.pills{gap:6px;margin-bottom:6px}
+.pill{font-size:11px;padding:4px 9px;border-radius:6px}
+.pill svg{width:11px;height:11px}
+.winnote{margin:4px 2px 0;font-size:11.5px;line-height:1.5;color:#6b737d;text-align:center}
+.winnote a{color:#1c66b8;text-decoration:none;border-bottom:1px dotted #b7b7b0}
+/* labels under the bottom-bar icons */
+.bottom button{flex-direction:column;gap:2px}
+.blbl{font-style:normal;font-size:9.5px;line-height:1;letter-spacing:.02em;opacity:.95}
+.emptycard .wodlabel,.emptycard .wodrow,.emptycard .wodex{max-width:720px;margin-left:auto;margin-right:0}
+
+/* the left rail: functional on a wide screen, gone on a phone */
+.entrywrap{display:block}
+.rail{display:none}
+@media (min-width:900px){
+  .entrywrap{display:flex;flex-direction:row-reverse;gap:28px;align-items:flex-start}
+  .rail{display:block;position:sticky;top:64px;width:240px;flex:none;text-align:start;padding:4px 0 0}
+  .entrymain{flex:1;min-width:0}
+}
+.railw{margin:0;font-family:"Source Serif 4",Georgia,serif;font-size:26px;font-weight:600;color:var(--ink);direction:ltr}
+.railipa{margin:2px 0 10px;font-family:"Source Serif 4",Georgia,serif;font-size:14px;color:var(--grey);direction:ltr}
+.railspk{display:flex;gap:12px;margin:0 0 12px;direction:ltr}
+.railbtn{display:block;width:100%;margin:0 0 8px;padding:8px 10px;font:inherit;font-size:13px;color:#0e2a47;background:#fff;border:1px solid var(--line);border-radius:9px;cursor:pointer;text-align:center}
+.railbtn:hover{border-color:#1a73c7;color:#0b4f8f}
+.railjump{display:inline-block;margin:2px 0 6px;padding:5px 10px;font:inherit;font-size:12px;color:var(--chipink);background:var(--chipbg);border:1px solid var(--chipbd);border-radius:999px;cursor:pointer}
+.railjump + .railjump{margin-inline-start:6px}
+/* per-sense copy */
+.copybtn{margin:8px 0 0;padding:4px 9px;font:inherit;font-size:11.5px;color:#0e2a47;background:#fff;border:1px solid var(--line);border-radius:7px;cursor:pointer}
+.copybtn:hover{border-color:#1a73c7;color:#0b4f8f}
+.copybtn.ok{background:#e8f2ff;border-color:#1a73c7;color:#0b4f8f}
+/* suggestions: close matches and the report button right where they are */
+.nearlbl{margin:14px 0 4px;font:inherit;font-size:12px;color:var(--grey);text-align:start}
+.reportinline{margin:6px 0 14px;text-align:start}
+.replink{padding:6px 12px;font:inherit;font-size:12px;color:#0b4f8f;background:#fff;border:1px dashed #b9cde3;border-radius:999px;cursor:pointer}
+.replink:hover{border-color:#1a73c7;background:#f4f9ff}
+.replink.ok{color:#0b6b3a;border-color:#8fcfa8;background:#eefaf2;cursor:default}
+/* in-app update bar: shell only, in the flow so it covers nothing */
+.upbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:7px 34px 7px 12px;background:#fff7e3;border-bottom:1px solid #f0dfae;color:#5c4600;font-size:12.5px;line-height:1.5;position:relative}
+.upbar[hidden]{display:none}
+.upbar a{color:#0b4f8f;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.upbar button{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;padding:0;font:inherit;font-size:15px;line-height:1;color:#8a7333;background:transparent;border:0;cursor:pointer}
+.upurl{font-size:11px;color:#7a6524;direction:ltr;word-break:break-all}
+.upcheck{margin:8px 0 4px;text-align:center;font-size:12px;color:var(--grey)}
+.upcheck button{padding:4px 10px;font:inherit;font-size:11.5px;color:#0b4f8f;background:#fff;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.upcheck button:hover{border-color:#1a73c7}
+.upcheck span{margin-inline-start:8px}
+/* bottom bar now carries three controls */
+.bottom #bottom-saved{flex-direction:column}
