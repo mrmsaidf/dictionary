@@ -120,6 +120,43 @@
     return '<span class="phrase">' + tapWords(t, self) + '</span>';
   }
 
+  function copyText(word, ar, ex, exAr) {
+    var lines = [String(word || '') + ' - ' + String(ar || '')];
+    if (ex) lines.push(String(ex));
+    if (exAr) lines.push(String(exAr));
+    return lines.join('\n');
+  }
+  function copyToClipboard(text, btn) {
+    var done = function () {
+      if (!btn) return;
+      var old = btn.textContent;
+      btn.textContent = 'تم النسخ';
+      btn.classList.add('ok');
+      setTimeout(function () { btn.textContent = old; btn.classList.remove('ok'); }, 1600);
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { legacyCopy(text, done); });
+        return;
+      }
+    } catch (e) {}
+    legacyCopy(text, done);
+  }
+  function legacyCopy(text, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    } catch (e) {}
+  }
+
   function senseBlock(e) {
     var out = '';
     if (e.sen && e.sen.length) {
@@ -129,6 +166,7 @@
         out += '<div class="gloss">(' + tapWords(s.def, e.w) + ')</div>';
         out += '<div class="armean"><b>' + esc(s.ar) + '</b><span class="pos">' + esc(POS[s.p] || s.p || '') + '</span></div>';
         if (s.ex) out += '<div class="exrow"><span class="ex">' + tapWords(s.ex, e.w) + '</span><span class="exar">' + esc(s.exAr || '') + '</span></div>';
+        out += '<button type="button" class="copybtn" data-copy="' + esc(copyText(e.w, s.ar, s.ex, s.exAr)) + '">انسخ المعنى</button>';
         out += '</div>';
       });
     } else {
@@ -138,6 +176,24 @@
       if (e.ex && e.ex[0]) out += '<div class="exrow"><span class="ex">' + tapWords(e.ex[0], e.w) + '</span></div>';
       out += '</div>';
     }
+    return out;
+  }
+
+  // The left rail: the word itself, its two audio buttons, copy, save and two jumps.
+  function railHTML(e) {
+    var ex = (e.sen && e.sen[0] && e.sen[0].ex) || (e.ex && e.ex[0]) || '';
+    var exAr = (e.sen && e.sen[0] && e.sen[0].exAr) || '';
+    var ar = (e.sen && e.sen[0] && e.sen[0].ar) || e.ar || '';
+    var out = '<p class="railw" dir="ltr">' + esc(e.w) + '</p>';
+    if (e.ipa) out += '<p class="railipa" dir="ltr">' + esc(e.ipa) + '</p>';
+    out += '<div class="railspk">';
+    out += '<button class="spk" data-speak="' + esc(e.w) + '" data-accent="us"><i>US</i>' + iconSpeaker() + '</button>';
+    out += '<button class="spk" data-speak="' + esc(e.w) + '" data-accent="uk"><i>UK</i>' + iconSpeaker() + '</button>';
+    out += '</div>';
+    out += '<button type="button" class="railbtn" data-copy="' + esc(copyText(e.w, ar, ex, exAr)) + '">انسخ المعنى</button>';
+    out += '<button type="button" class="railbtn" data-save="' + esc(e.w) + '">' + (isSaved(e.w) ? 'امسح من المحفوظة' : 'احفظ الكلمة') + '</button>';
+    if (e.syn && e.syn.length) out += '<button type="button" class="railjump" data-jump="b-syn">المرادفات</button>';
+    if (e.ant && e.ant.length) out += '<button type="button" class="railjump" data-jump="b-ant">المضادات</button>';
     return out;
   }
 
@@ -178,8 +234,8 @@
       if (e.der && e.der.length) out += '<div class="block"><h3>Derived</h3><div class="kv"><span class="en">' + e.der.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
     }
     if (tab === 'all' || tab === 'synonyms') {
-      if (e.syn && e.syn.length) out += '<div class="block"><h3>Synonyms</h3><div class="kv"><span class="en">' + e.syn.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
-      if (e.ant && e.ant.length) out += '<div class="block"><h3>Antonyms</h3><div class="kv"><span class="en">' + e.ant.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
+      if (e.syn && e.syn.length) out += '<div class="block" id="b-syn"><h3>Synonyms</h3><div class="kv"><span class="en">' + e.syn.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
+      if (e.ant && e.ant.length) out += '<div class="block" id="b-ant"><h3>Antonyms</h3><div class="kv"><span class="en">' + e.ant.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
     }
     if (tab === 'all' || tab === 'examples') {
       if (e.sen && e.sen.length) {
@@ -296,7 +352,9 @@
       else {
         title.textContent = e.w;
         if (tabs) tabs.hidden = false;
-        host.innerHTML = '<div class="card"><p class="dictname">Mr Mohamed Said Dictionary<span>قاموس محمد سعيد الناطق</span></p>' + entryHTML(e) + '</div>';
+        host.innerHTML = '<div class="card"><p class="dictname">Mr Mohamed Said Dictionary<span>قاموس محمد سعيد الناطق</span></p>' +
+          '<div class="entrywrap"><aside class="rail">' + railHTML(e) + '</aside>' +
+          '<div class="entrymain">' + entryHTML(e) + '</div></div></div>';
         return;
       }
     }
@@ -346,6 +404,16 @@
       render();
     });
     document.getElementById('body').addEventListener('click', function (ev) {
+      var cp = ev.target.closest ? ev.target.closest('[data-copy]') : null;
+      if (cp) { copyToClipboard(cp.getAttribute('data-copy'), cp); return; }
+      var sv = ev.target.closest ? ev.target.closest('[data-save]') : null;
+      if (sv) { toggleSaved(sv.getAttribute('data-save')); render(); return; }
+      var jp = ev.target.closest ? ev.target.closest('[data-jump]') : null;
+      if (jp) {
+        var target = document.getElementById(jp.getAttribute('data-jump'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
       var t = ev.target.closest ? ev.target.closest('[data-open],[data-remove],[data-act]') : null;
       if (!t) return;
       if (t.hasAttribute('data-open')) { openWord(t.getAttribute('data-open')); return; }
