@@ -140,11 +140,24 @@
       if (e.ant && e.ant.length) out += '<div class="block"><h3>Antonyms</h3><div class="kv"><span class="en">' + esc(e.ant.join(', ')) + '</span></div></div>';
     }
     if (tab === 'all' || tab === 'examples') {
-      var ex = e.ex || [];
-      if (ex.length) {
-        out += '<div class="block"><h3>Examples</h3>';
-        ex.forEach(function (s) { out += '<div class="kv exline"><span class="ex">' + esc(s) + '</span></div>'; });
-        out += '</div>';
+      if (e.sen && e.sen.length) {
+        var pairs = e.sen.filter(function (sn) { return sn.ex; });
+        if (pairs.length) {
+          out += '<div class="block"><h3>Examples</h3>';
+          pairs.forEach(function (sn) {
+            out += '<div class="kv exline"><span class="ex">' + esc(sn.ex) + '</span>';
+            if (sn.exAr) out += '<span class="arl">' + esc(sn.exAr) + '</span>';
+            out += '</div>';
+          });
+          out += '</div>';
+        }
+      } else {
+        var ex = e.ex || [];
+        if (ex.length) {
+          out += '<div class="block"><h3>Examples</h3>';
+          ex.forEach(function (s) { out += '<div class="kv exline"><span class="ex">' + esc(s) + '</span></div>'; });
+          out += '</div>';
+        }
       }
     }
     out += '<p class="credit">المصادر: ويكشنري (CC BY-SA) · Tatoeba (CC BY)</p>';
