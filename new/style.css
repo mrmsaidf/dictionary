@@ -135,3 +135,14 @@ button{font:inherit}
 /* WebView2 hint under the Windows pill: small and quiet, but readable */
 .winnote{margin:9px 2px 0;font-size:12px;line-height:1.85;color:#6b737d;text-align:center}
 .winnote a{color:#1c66b8;text-decoration:underline}
+
+/* words you can tap inside a definition, an example or a list of synonyms */
+.tw{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:3px;transition:background .12s,color .12s}
+.tw:hover,.tw:focus-visible{color:#0b4f8f;background:rgba(26,115,199,.10)}
+.tw:active{background:rgba(26,115,199,.18)}
+.tapchip{background:none;border:0;padding:1px 2px;margin:0;font:inherit;color:inherit;cursor:pointer;border-radius:4px;transition:background .12s,color .12s}
+.tapchip:hover,.tapchip:focus-visible{color:#0b4f8f;background:rgba(26,115,199,.10)}
+.tapchip:active{background:rgba(26,115,199,.18)}
+.phrase .tw{margin:0}
+.sep{color:var(--grey)}
+.missnote{margin:8px 0 0;font-size:12.5px;line-height:1.8;color:var(--grey)}
