@@ -61,6 +61,17 @@
   <button aria-label="أعلى الصفحة" id="bottom-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
 </div>
 
+<script>
+/* Take the new build on the first load after a publish: the worker skips waiting,
+   claims the open page and drops every older cache. */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('../sw.js?v=221', { scope: '../' }).then(function (reg) {
+      try { reg.update(); } catch (e) {}
+    }).catch(function () {});
+  });
+}
+</script>
 <script src="../data.js?v=221"></script>
 <script src="app.js?v=221"></script>
 <script>
