@@ -81,7 +81,6 @@ button{font:inherit}
 .qr img{width:82px;height:82px;display:block;border-radius:4px}
 .qr span{font-size:11.5px;color:var(--grey)}
 .counters{margin:10px 0 0;font-size:11.5px;color:var(--grey)}
-.inapp .pills,.inapp .winnote{display:none}
 .reportlink{margin:8px 0 0;font-size:12px}
 .reportlink a{color:var(--grey);text-decoration:none;border-bottom:1px dotted #b7b7b0}
 .irrlink{display:block;margin:10px 0 0;font-size:12.5px;color:var(--chipink);text-decoration:none}
