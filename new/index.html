@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-<link rel="stylesheet" href="style.css?v=234" />
+<link rel="stylesheet" href="style.css?v=235" />
 <script>/* inside the app shell the download bits are pointless */
 (function () { try { if (/[?&]app=1(?:&|#|$)/.test(location.search)) { document.documentElement.className += " inapp"; } } catch (e) {} })();
 </script>
@@ -37,7 +37,7 @@
   </div>
 </div>
 
-<div class="upbar" id="upbar" hidden><span>فيه نسخة أحدث من التطبيق</span><a id="upbar-link" href="#" download>نزّل التحديث</a><button type="button" id="upbar-x" aria-label="إغلاق">&times;</button></div>
+<div class="upbar" id="upbar" hidden><span>في تحديث جديد للتطبيق. كلماتك المحفوظة مش هتتمسح.</span><a id="upbar-link" href="#">نزّل التحديث</a><span class="upurl" id="upbar-url"></span><button type="button" id="upbar-x" aria-label="إغلاق">&times;</button></div>
 <main class="sheet"><div id="body"></div></main>
 
 <footer class="foot">
@@ -49,6 +49,7 @@
 
   <a class="irrlink" href="../irregular.html">الأفعال غير المنتظمة</a>
   <p class="reportlink"><a href="#" id="report">أبلغ عن كلمة غير موجودة</a></p>
+  <p class="upcheck"><button type="button" id="upcheck">افحص للتحديث</button><span id="upcheck-msg"></span></p>
   <div class="qrs">
     <a class="qr" href="https://www.youtube.com/@MrMohamed88" target="_blank" rel="noopener"><img src="../qr-kids.png" alt="قناة الصغار" width="82" height="82" loading="lazy" /><span>قناة الصغار</span></a>
     <a class="qr" href="https://www.youtube.com/@MrMohamedSaidEdu" target="_blank" rel="noopener"><img src="../qr-big.png" alt="قناة الكبار" width="82" height="82" loading="lazy" /><span>قناة الكبار</span></a>
@@ -74,8 +75,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<script src="../data.js?v=234"></script>
-<script src="app.js?v=234"></script>
+<script src="../data.js?v=235"></script>
+<script src="app.js?v=235"></script>
 <script>
 document.getElementById('bottom-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 (function () {
@@ -94,6 +95,138 @@ document.getElementById('bottom-top').addEventListener('click', function () { wi
     }).catch(function () {});
     alert('شكرًا، وصلت الكلمة.');
   });
+})();
+</script>
+
+<script>
+/* Update rescue: standalone, ES5, no dependency on the main bundle.
+   Runs in old WebViews too, so everything is wrapped in try/catch. */
+(function () {
+  try {
+    var FEED = '../desktop-version.json';
+    var DISMISS_KEY = 'kgd-updismiss';
+
+    function el(id) { return document.getElementById(id); }
+    function search() {
+      var out = { app: false, v: '' };
+      try {
+        var s = String(window.location.search || '');
+        if (/[?&]app=1(&|$)/.test(s)) out.app = true;
+        var m = s.match(/[?&](?:v|version)=([^&]+)/);
+        if (m) out.v = decodeURIComponent(m[1]).replace(/^v/i, '');
+      } catch (e) {}
+      return out;
+    }
+    function isAndroid() { return /Android/i.test(navigator.userAgent || ''); }
+    function inShell(q) {
+      try {
+        if (q.app) return true;
+        if (/;\s*wv\)/i.test(navigator.userAgent || '')) return true;
+        if (window.chrome && window.chrome.webview) return true;
+      } catch (e) {}
+      return false;
+    }
+    function cmp(a, b) {
+      var pa = String(a || '0').split('.'), pb = String(b || '0').split('.');
+      for (var i = 0; i < 3; i += 1) {
+        var x = parseInt(pa[i] || '0', 10) || 0, y = parseInt(pb[i] || '0', 10) || 0;
+        if (x !== y) return x < y ? -1 : 1;
+      }
+      return 0;
+    }
+    function loadFeed(cb) {
+      try {
+        var x = new XMLHttpRequest();
+        x.open('GET', FEED + '?x=' + (new Date()).getTime(), true);
+        x.onreadystatechange = function () {
+          if (x.readyState !== 4) return;
+          if (x.status !== 200) { cb(null); return; }
+          var d = null;
+          try { d = JSON.parse(x.responseText); } catch (e) { d = null; }
+          cb(d);
+        };
+        x.send();
+      } catch (e) { cb(null); }
+    }
+    function info(feed) {
+      if (!feed) return null;
+      if (isAndroid()) {
+        var a = feed.apk || {};
+        if (!a.versionName || !a.url) return null;
+        return { cur: String(a.versionName), url: String(a.url) };
+      }
+      if (!feed.version || !feed.url) return null;
+      return { cur: String(feed.version), url: String(feed.url) };
+    }
+    function handoff(url) {
+      // Android WebView drops a plain .apk link unless the shell listens for it,
+      // so try the intent route that hands off to the browser. Nothing automatic.
+      if (!isAndroid()) return url;
+      try {
+        var u = url.replace(/^https?:\/\//, '');
+        return 'intent://' + u + '#Intent;scheme=https;action=android.intent.action.VIEW;end';
+      } catch (e) { return url; }
+    }
+    function plain(url) { return String(url).replace(/^https?:\/\//, ''); }
+    function dismissed(cur) {
+      try { return window.localStorage.getItem(DISMISS_KEY) === String(cur); } catch (e) { return false; }
+    }
+    function dismiss(cur) {
+      try { window.localStorage.setItem(DISMISS_KEY, String(cur)); } catch (e) {}
+    }
+
+    var q = search();
+    var running = q.v || '0';          // unknown version counts as an old build
+    var shell = inShell(q);
+
+    // Banner: shell only, and only when the running build is older or unknown.
+    loadFeed(function (feed) {
+      try {
+        var i = info(feed);
+        if (!i || !shell) return;
+        if (q.v && cmp(running, i.cur) >= 0) return;
+        if (dismissed(i.cur)) return;
+        var bar = el('upbar'), link = el('upbar-link'), shown = el('upbar-url'), x = el('upbar-x');
+        if (!bar || !link) return;
+        link.setAttribute('href', handoff(i.url));
+        link.setAttribute('rel', 'noopener');
+        if (shown) shown.textContent = plain(i.url);
+        bar.hidden = false;
+        if (x) {
+          x.onclick = function () { bar.hidden = true; dismiss(i.cur); };
+        }
+      } catch (e) {}
+    });
+
+    // Check control: available on the open site too, because the stranded builds
+    // will never have a native one. It never claims "up to date" when it cannot check.
+    var btn = el('upcheck'), msg = el('upcheck-msg');
+    if (btn && msg) {
+      btn.onclick = function () {
+        msg.textContent = 'بيفحص...';
+        loadFeed(function (feed) {
+          try {
+            var i = info(feed);
+            if (!i) { msg.textContent = 'مش قادر أفحص دلوقتي. جرّب تاني بعد شوية.'; return; }
+            var line = 'المتاح دلوقتي: ' + i.cur + '. ';
+            if (!q.v) {
+              msg.textContent = 'مش عارف إصدار النسخة اللي عندك. ' + line;
+            } else if (cmp(running, i.cur) >= 0) {
+              msg.textContent = 'انت على آخر نسخة (' + i.cur + ').';
+            } else {
+              msg.textContent = 'النسخة اللي عندك ' + running + '. ' + line;
+            }
+            var bar = el('upbar'), link = el('upbar-link'), shown = el('upbar-url');
+            if (bar && link && cmp(running, i.cur) < 0) {
+              link.setAttribute('href', handoff(i.url));
+              if (shown) shown.textContent = plain(i.url);
+              if (shell) bar.hidden = false;
+            }
+          } catch (e) { msg.textContent = 'مش قادر أفحص دلوقتي.'; }
+        });
+      };
+    }
+  } catch (e) {}
 })();
 </script>
 </body>
