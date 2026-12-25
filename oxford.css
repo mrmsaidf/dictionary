@@ -138,5 +138,5 @@ li.row:first-child{border-top:0}
 }
 
 /* irregular-verbs tile moved out of the reading column */
-.irrfoot{border-top:1px solid var(--hair);margin:40px 0 0;padding-top:18px}
+.irrfoot{order:7;border-top:1px solid var(--hair);margin:40px 0 0;padding-top:18px}
 .irrfoot .irrtile{border:0;margin:0;padding:0}
