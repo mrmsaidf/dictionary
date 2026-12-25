@@ -203,3 +203,14 @@ button{font:inherit}
 .upcheck span{margin-inline-start:8px}
 /* bottom bar now carries three controls */
 .bottom #bottom-saved{flex-direction:column}
+/* footer: one small line of pills, and channel buttons instead of QR codes on a phone */
+.pills{flex-wrap:nowrap}
+.pill{white-space:nowrap}
+@media (max-width:600px){
+  .pills{gap:6px}
+  .pill{font-size:10.5px;padding:4px 8px}
+  .qrs{gap:10px;margin-top:8px}
+  .qr{flex-direction:row;align-items:center;gap:6px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:#fff}
+  .qr img{display:none}
+  .qr span{font-size:12px;color:#0b4f8f}
+}
