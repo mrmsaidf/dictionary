@@ -143,7 +143,7 @@
       var ex = e.ex || [];
       if (ex.length) {
         out += '<div class="block"><h3>Examples</h3>';
-        ex.forEach(function (s) { out += '<div class="kv"><span class="ex">' + esc(s) + '</span></div>'; });
+        ex.forEach(function (s) { out += '<div class="kv exline"><span class="ex">' + esc(s) + '</span></div>'; });
         out += '</div>';
       }
     }
