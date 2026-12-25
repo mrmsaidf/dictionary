@@ -229,6 +229,42 @@
     return html;
   }
 
+  // كلمة اليوم: picked from the dictionary by the local date, so it changes by
+  // itself every day with no build and no network call.
+  var WOD_POOL = null;
+  function wodPool() {
+    if (WOD_POOL) return WOD_POOL;
+    var out = [];
+    for (var i = 0; i < DATA.length; i += 1) {
+      var e = DATA[i];
+      if (!e.def || !e.ar) continue;
+      if (e.w.length < 3 || e.w.indexOf(' ') !== -1) continue;
+      var ex = (e.sen && e.sen[0] && e.sen[0].ex) || (e.ex && e.ex[0]) || '';
+      if (!ex) continue;
+      out.push({ w: e.w, ar: e.ar, ex: ex });
+    }
+    WOD_POOL = out.length ? out : null;
+    return WOD_POOL;
+  }
+  function wordOfDay() {
+    var pool = wodPool();
+    if (!pool) return null;
+    var d = new Date();
+    var key = '' + d.getFullYear() + (d.getMonth() + 1) + d.getDate();
+    var h = 0;
+    for (var i = 0; i < key.length; i += 1) h = (h * 31 + key.charCodeAt(i)) % 100003;
+    return pool[h % pool.length];
+  }
+  function wordOfDayHTML() {
+    var e = wordOfDay();
+    if (!e) return '<p class="empty">اكتب كلمة بالإنجليزية أو بالعربية في الصندوق أعلاه.</p>';
+    var out = '<p class="wodlabel">كلمة اليوم</p>';
+    out += '<div class="wodrow"><button type="button" class="tapchip wodw" data-open="' + esc(e.w) + '">' + esc(e.w) + '</button>';
+    out += '<span class="woda">' + esc(e.ar) + '</span></div>';
+    out += '<p class="wodex" dir="ltr">' + esc(e.ex) + '</p>';
+    return out;
+  }
+
   function render() {
     var host = document.getElementById('body');
     var title = document.getElementById('topword');
@@ -267,7 +303,7 @@
 
     if (!state.q.trim()) {
       title.textContent = 'Mr Mohamed Said';
-      host.innerHTML = '<div class="card emptycard"><p class="empty">اكتب كلمة بالإنجليزية أو بالعربية في الصندوق أعلاه.</p></div>';
+      host.innerHTML = '<div class="card emptycard">' + wordOfDayHTML() + '</div>';
       return;
     }
 
