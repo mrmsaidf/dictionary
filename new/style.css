@@ -53,7 +53,7 @@ button{font:inherit}
 .ex{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:15.5px;line-height:1.6;color:var(--ink)}
 .exar{font-family:"Noto Naskh Arabic",serif;font-size:16.5px;color:var(--ar);line-height:1.8}
 
-.block{border-top:1px solid var(--line);padding:13px 0 3px}
+.block{border-top:1px solid var(--line);padding:13px 0 3px;max-width:720px;margin-inline-start:auto;margin-inline-end:0}
 .block h3{margin:0 0 7px;font-family:"Source Serif 4",Georgia,serif;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);font-weight:700}
 .kv{display:flex;gap:10px;align-items:baseline;padding:2px 0;flex-wrap:wrap}
 .kv .en{font-family:"Source Serif 4",Georgia,serif;font-size:14.5px;color:var(--ink);direction:ltr;unicode-bidi:isolate;text-align:left}
@@ -118,7 +118,7 @@ button{font:inherit}
 .bar a.barback svg{width:23px;height:23px}
 .bar .word.ar{font-family:"Noto Naskh Arabic",serif;font-size:20px;direction:rtl;text-align:start;font-weight:700}
 .irrletter{text-align:right;margin:20px 0 7px;font-family:"Source Serif 4",Georgia,serif;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--chipink);font-weight:700}
-.irrtable{width:100%;border-collapse:collapse;table-layout:fixed}
+.irrtable{width:100%;max-width:720px;margin-inline-start:auto;margin-inline-end:0;border-collapse:collapse;table-layout:fixed}
 .irrtable th{font-family:"Source Serif 4",Georgia,serif;font-size:10.5px;letter-spacing:.03em;color:var(--grey);font-weight:700;text-align:right;padding:0 4px 8px;border-bottom:1px solid var(--line);white-space:normal;line-height:1.3}
 .irrtable td{padding:9px 4px;border-top:1px solid var(--line);font-size:14.5px;vertical-align:baseline;white-space:normal;overflow-wrap:break-word}
 .irrtable tr:first-child td{border-top:0}
