@@ -4,7 +4,10 @@
   --paper:#fff; --bg:#e8eef7; --chipbg:#eaf2fb; --chipbd:#cfe0f4; --chipink:#155ea6;
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:var(--bg)}
+html{margin:0;padding:0;background:#dbe3ee}
+/* One column, phone width, centred: the browser version reads like the phone version
+   instead of stretching across a wide desktop screen. */
+body{margin:0 auto;padding:0 0 56px;background:var(--bg);max-width:460px;min-height:100vh;box-shadow:0 0 0 1px rgba(20,40,70,.06),0 8px 30px rgba(20,40,70,.06)}
 body{font-family:"Noto Naskh Arabic","Segoe UI",serif;color:var(--ink);-webkit-font-smoothing:antialiased}
 button{font:inherit}
 
@@ -26,7 +29,7 @@ button{font:inherit}
 #q{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:"Source Serif 4",Georgia,serif;font-size:15.5px;color:#12395f}
 #q::placeholder{color:#5b7ea6}
 
-.sheet{max-width:760px;margin:0 auto}
+.sheet{max-width:760px;margin:0 auto;width:100%}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin:14px;padding:18px 18px 22px}
 .dictname{font-family:"Source Serif 4",Georgia,serif;font-size:18px;font-weight:700;color:var(--blue);margin:0;text-align:start}
 .dictname span{display:block;font-family:"Noto Naskh Arabic",serif;font-size:13px;color:var(--grey);font-weight:400;margin-top:1px}
@@ -80,7 +83,7 @@ button{font:inherit}
 .reportlink a{color:var(--grey);text-decoration:none;border-bottom:1px dotted #b7b7b0}
 .irrlink{display:block;margin:10px 0 0;font-size:12.5px;color:var(--chipink);text-decoration:none}
 
-.bottom{direction:ltr;position:sticky;bottom:0;background:var(--blue);display:flex;align-items:center;justify-content:space-between;padding:9px 18px;z-index:20}
+.bottom{direction:ltr;position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:460px;background:var(--blue);display:flex;align-items:center;justify-content:space-between;padding:9px 18px;z-index:20}
 .bottom button{background:none;border:0;color:#fff;display:inline-flex;align-items:center;padding:4px;cursor:pointer}
 .bottom svg{width:22px;height:22px}
 .round{width:56px;height:42px;border-radius:20px;background:rgba(255,255,255,.22);display:inline-flex;align-items:center;justify-content:center}
