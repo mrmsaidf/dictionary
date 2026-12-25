@@ -52,6 +52,27 @@
     }
   }
 
+  // Small edit distance with an early cap, used only for the close-match list.
+  function editDist(a, b, cap) {
+    if (a === b) return 0;
+    var la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > cap) return cap + 1;
+    var prev = [], cur = [], i, j;
+    for (j = 0; j <= lb; j += 1) prev[j] = j;
+    for (i = 1; i <= la; i += 1) {
+      cur[0] = i;
+      var best = cur[0];
+      for (j = 1; j <= lb; j += 1) {
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        if (cur[j] < best) best = cur[j];
+      }
+      if (best > cap) return cap + 1;
+      var tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[lb] > cap ? cap + 1 : prev[lb];
+  }
+
   function results() {
     var q = state.q.trim();
     if (!q) return [];
@@ -73,6 +94,19 @@
         }
       }
       if (score) out.push({ e: e, s: score });
+    }
+    // Close matches: only when the typed word did not already give a full list.
+    if (out.length < 6 && en.length > 2) {
+      var near = [];
+      for (var j = 0; j < DATA.length; j += 1) {
+        var c = DATA[j], cw = norm(c.w);
+        if (Math.abs(cw.length - en.length) > 2) continue;
+        if (cw.charAt(0) !== en.charAt(0)) continue;
+        var d = editDist(en, cw, 2);
+        if (d > 0 && d <= (en.length > 6 ? 2 : 1)) near.push({ e: c, s: 40 - d * 10, d: d });
+      }
+      near.sort(function (x, y) { return x.d - y.d || (x.e.w < y.e.w ? -1 : 1); });
+      for (var k = 0; k < near.length && out.length < 12; k += 1) out.push(near[k]);
     }
     out.sort(function (x, y) { return y.s - x.s || (x.e.w < y.e.w ? -1 : 1); });
     return out.map(function (o) { return o.e; });
@@ -370,7 +404,16 @@
     var html = '<div class="card">';
     if (!rows.length) {
       html += '<p class="empty">لا توجد كلمة «' + esc(state.q.trim()) + '» في القاموس.</p>';
+      html += '<p class="reportinline"><button type="button" class="replink" data-report="' + esc(state.q.trim()) + '">أبلغ عن كلمة غير موجودة</button></p>';
     } else {
+      var typedNorm = norm(state.q.trim());
+      var exactHit = norm(rows[0].w) === typedNorm;
+      var anyPrefix = false;
+      for (var pi = 0; pi < rows.length; pi += 1) { if (norm(rows[pi].w).indexOf(typedNorm) === 0) { anyPrefix = true; break; } }
+      if (!exactHit && !anyPrefix) {
+        html += '<p class="nearlbl">أقرب الكلمات</p>';
+        html += '<p class="reportinline"><button type="button" class="replink" data-report="' + esc(state.q.trim()) + '">أبلغ عن كلمة غير موجودة</button></p>';
+      }
       rows.slice(0, 60).forEach(function (e) {
         html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span><span class="d">' + esc(e.ipa || '') + '</span></div>';
       });
@@ -378,6 +421,24 @@
     }
     html += '</div>';
     host.innerHTML = html;
+  }
+
+  var REPORT_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeIHysH-GkgPM_jl48vlZRiGcP38TeRs2P5Omy4fMCjAW9lBQ/formResponse';
+  var REPORT_FIELD = 'entry.1415927539';
+  function reportWord(word, btn) {
+    var w = String(word || '').trim();
+    if (!w) { w = window.prompt('اكتب الكلمة التي لم تجدها') || ''; w = w.trim(); }
+    if (!w) return;
+    try {
+      fetch(REPORT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: REPORT_FIELD + '=' + encodeURIComponent(w.slice(0, 60))
+      }).catch(function () {});
+    } catch (e) {}
+    if (btn) { btn.textContent = 'وصلت الكلمة، شكرًا'; btn.classList.add('ok'); btn.disabled = true; }
+    else window.alert('شكرًا، وصلت الكلمة.');
   }
 
   function openWord(w) {
@@ -396,6 +457,17 @@
     var deep = '';
     try { deep = new URLSearchParams(window.location.search).get('w') || ''; } catch (e) {}
     if (deep) { state.q = deep; document.getElementById('q').value = deep; state.open = deep; }
+    document.getElementById('q').addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter') return;
+      ev.preventDefault();
+      var typed = document.getElementById('q').value.trim();
+      if (!typed) return;
+      var rr = results();
+      for (var i = 0; i < rr.length; i += 1) {
+        if (norm(rr[i].w) === norm(typed)) { openWord(rr[i].w); return; }
+      }
+      render();
+    });
     document.getElementById('q').addEventListener('input', function (ev) {
       state.q = ev.target.value;
       state.open = '';
@@ -414,6 +486,8 @@
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
+      var rp = ev.target.closest ? ev.target.closest('[data-report]') : null;
+      if (rp) { reportWord(rp.getAttribute('data-report'), rp); return; }
       var t = ev.target.closest ? ev.target.closest('[data-open],[data-remove],[data-act]') : null;
       if (!t) return;
       if (t.hasAttribute('data-open')) { openWord(t.getAttribute('data-open')); return; }
@@ -468,6 +542,7 @@
     render();
   }
 
+  window.__reportWord = function () { reportWord(document.getElementById('q').value); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
