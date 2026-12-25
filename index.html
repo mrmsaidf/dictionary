@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="قاموس محمد سعيد الناطق" />
 <meta name="twitter:description" content="قاموس محمد سعيد الناطق: نطق الكلمة، المعنى بالعربي، أمثلة، مرادف ومضاد، وملاحظة الاستخدام." />
-<meta name="kgd-build" content="206" />
+<meta name="kgd-build" content="207" />
 <meta name="theme-color" content="#eaf3ee" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -210,6 +210,9 @@
   .sense-ar { display:block; font-size:15px; font-weight:700; color:#0e2a47; margin-top:2px; }
   .sense-ex { display:block; font-size:13.5px; color:#3f5163; margin-top:3px; }
   .sense-ex-ar { display:block; font-size:13.5px; color:#5a6b7d; }
+  .moved { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; padding:11px 14px; border-radius:14px; background:#fdf8ec; border:1px solid #ecdfc2; color:#6b5320; font-size:13px; }
+  .moved[hidden] { display:none; }
+  .moved a { flex:none; background:#0e2a47; color:#f3e6be; text-decoration:none; padding:7px 13px; border-radius:10px; font-size:12.5px; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -226,15 +229,24 @@ setTimeout(function () {
 }, 2500);
 </script>
 <div class="wrap">
+  <div class="moved" id="moved"><span>تم النقل إلى الموقع الجديد</span><a href="new/">افتح الموقع الجديد</a></div>
   <div class="card" id="app"></div>
   <div id="boot-error" style="display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fff;color:#122b33;font-size:13px;line-height:1.7">محتاج نت أول مرة عشان التطبيق يحمّل القاموس. افتح الصفحة والنت شغال مرة واحدة، وبعدها هيشتغل من غير نت.</div>
 </div>
-<script src="data.js?v=206"></script>
-<script src="app.js?v=206"></script>
+<script src="data.js?v=207"></script>
+<script src="app.js?v=207"></script>
 <div class="upd" id="upd" hidden>
   <div class="upd-t"><b id="upd-text"></b><span class="upd-n" id="upd-note" hidden></span></div>
   <button type="button" class="upd-go" id="upd-go"></button>
   <button type="button" class="upd-x" id="upd-x" aria-label="اقفل التنبيه">×</button>
 </div>
+<script>
+try {
+  if (location.search.indexOf('app=1') > -1 || window.KGD_APP || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone) {
+    var mv = document.getElementById('moved');
+    if (mv) mv.hidden = true;
+  }
+} catch (e) {}
+</script>
 </body>
 </html>
