@@ -1,5 +1,17 @@
 {
-  "web": { "build": 205, "notes": "كلمات جديدة، وشرح المعاني المتعددة، وتصحيحات في الترجمة العربية." },
-  "android": { "version": "1.2", "versionCode": 3, "url": "dictionary.apk", "notes": "نسخة التطبيق اللي على جهازك." },
-  "windows": { "version": "1.5.0", "url": "MrMohamedSaidDictionary-1.5.0.exe", "notes": "برنامج ويندوز بيتثبت على الجهاز." }
+  "web": {
+    "build": 206,
+    "notes": "تصحيح مسمّى صفحة الأفعال غير المنتظمة."
+  },
+  "android": {
+    "version": "1.2",
+    "versionCode": 3,
+    "url": "dictionary.apk",
+    "notes": "نسخة التطبيق اللي على جهازك."
+  },
+  "windows": {
+    "version": "1.5.0",
+    "url": "MrMohamedSaidDictionary-1.5.0.exe",
+    "notes": "برنامج ويندوز بيتثبت على الجهاز."
+  }
 }
