@@ -1,4 +1,5 @@
-const CACHE = 'kgd-v237';
+const CACHE = 'kgd-v238';
+const VERSION = '238';
 const ASSETS = ['./', './index.html', './irregular.html', './app.js', './data.js', './manifest.webmanifest', './new/', './new/index.html', './new/app.js', './new/style.css', './qr-kids.png', './qr-big.png', './icon-192.png', './icon-512.png', './maskable-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -18,7 +19,7 @@ self.addEventListener('fetch', (event) => {
   const fresh = /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
   if (fresh) {
     event.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'reload' }).then((res) => {
         if (res && res.status === 200 && res.type === 'basic') {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put(req, copy));
@@ -40,4 +41,12 @@ self.addEventListener('fetch', (event) => {
       }).catch(() => caches.match('./index.html'));
     })
   );
+});
+
+self.addEventListener('message', (event) => {
+  try {
+    if (event.data && event.data.ping && event.ports && event.ports[0]) {
+      event.ports[0].postMessage({ v: VERSION });
+    }
+  } catch (e) {}
 });
