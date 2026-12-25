@@ -451,9 +451,8 @@
     html += '<p>ولو ظهر تحذير تاني: دوس More details ثم Install anyway.</p>';
     html += '<p>الرسالة دي عادية لأي تطبيق مش متنزّل من جوجل بلاي. التطبيق بيطلب صلاحية إنترنت واحدة بس، وبيستخدمها في حاجة واحدة: يشوف إذا فيه كلمات جديدة وينزّلها. من غير نت بيفتح ويشتغل عادي بالكلمات اللي جوّاه.</p>';
     html += '</div>';
-    html += '<a class="install-win" id="install-win" href="MrMohamedSaidDictionary-1.5.0.exe" download hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.2l9-1.3v8.4h-9V4.4zM3 12.5h8v7.1l-8-1.1v-6zm9 0h9v8.4l-9-1.3v-7.1z"/></svg>تحميل برنامج ويندوز<span class="winver">إصدار 1.5.0</span></a>';
-    html += '<p class="install-win-note" id="install-win-note" hidden>ينزّل برنامج تثبيت للكمبيوتر. دوس عليه، يتثبت على الجهاز، ويعمل اختصار على سطح المكتب، ويحدّث نفسه بعد كده لوحده.</p>';
-    html += '<p class="install-win-zip" id="install-win-zip" hidden><a href="dictionary-windows.zip">نسخة محمولة، ملف مضغوط</a></p>';
+    html += '<a class="install-win" id="install-win" href="dictionary-windows.zip" download hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="currentColor"><path d="M3 5.6l8-1.1v7.1H3V5.6zm9-1.2l9-1.3v8.4h-9V4.4zM3 12.5h8v7.1l-8-1.1v-6zm9 0h9v8.4l-9-1.3v-7.1z"/></svg>تحميل نسخة ويندوز</a>';
+    html += '<p class="install-win-note" id="install-win-note" hidden>ينزّل ملف مضغوط، تفكّه وتدوس على الأيقونة.</p>';
 
     html += '</div>';
     html += '<div class="channels">';
@@ -567,14 +566,8 @@
       var winLink = document.getElementById('install-win');
       var winNote = document.getElementById('install-win-note');
       if (winLink && winNote) {
-        fetch(winLink.getAttribute('href'), { method: 'HEAD' }).then(function (r) {
-          if (r && r.ok) { winLink.hidden = false; winNote.hidden = false; }
-        }).catch(function () {});
-      }
-      var winZip = document.getElementById('install-win-zip');
-      if (winZip) {
         fetch('dictionary-windows.zip', { method: 'HEAD' }).then(function (r) {
-          if (r && r.ok) winZip.hidden = false;
+          if (r && r.ok) { winLink.hidden = false; winNote.hidden = false; }
         }).catch(function () {});
       }
       window.addEventListener('appinstalled', function () {
