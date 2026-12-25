@@ -214,7 +214,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-<link rel="stylesheet" href="oxford.css?v=1" />
+<link rel="stylesheet" href="oxford.css?v=2" />
 </head>
 <body>
 <script>
@@ -240,6 +240,22 @@ setTimeout(function () {
   <button type="button" class="upd-go" id="upd-go"></button>
   <button type="button" class="upd-x" id="upd-x" aria-label="اقفل التنبيه">×</button>
 </div>
-<script>try{document.querySelector('.hero').insertAdjacentHTML('beforeend','<p class="pv">Preview \u00b7 Oxford style</p>');}catch(e){}</script>
+<script>
+window.addEventListener('load', function () {
+  try {
+    var app = document.getElementById('app');
+    var hero = document.querySelector('.hero');
+    if (hero) hero.insertAdjacentHTML('beforeend', '<p class="pv">Preview \u00b7 Oxford style</p>');
+    var irr = document.getElementById('irrtile');
+    var install = document.getElementById('install');
+    if (irr && install && install.parentNode) {
+      var foot = document.createElement('div');
+      foot.className = 'irrfoot';
+      foot.appendChild(irr);
+      install.parentNode.insertBefore(foot, install);
+    }
+  } catch (e) {}
+});
+</script>
 </body>
 </html>
