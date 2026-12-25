@@ -40,8 +40,10 @@ body{color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",serif;-webkit-f
 ul.list{margin:6px 0 0}
 li.row{border-bottom:1px solid var(--hair)}
 li.row:first-child{border-top:0}
-.rowline{min-height:0;gap:2px}
-.wordbtn{padding:19px 0 17px;gap:3px}
+.rowline{min-height:0;gap:8px}
+.wordbtn{flex:1 1 auto;max-width:100%;padding:19px 0 17px;gap:3px}
+.rowline .play{display:none}
+.chev{margin-inline-start:auto}
 .en{font-family:"Source Serif 4",Georgia,serif;font-size:23px;font-weight:600;color:var(--ink);line-height:1.25;letter-spacing:0}
 .ar{font-family:"Noto Naskh Arabic",serif;font-size:15px;color:#3d4044;line-height:1.5}
 .rowipa{font-family:"Source Serif 4",Georgia,serif;font-size:12.5px;color:#8b8b86}
@@ -126,14 +128,17 @@ li.row:first-child{border-top:0}
 .upd-go{background:var(--accent);color:#fff;border-radius:2px}
 
 @media (max-width:560px){
-  .wrap{padding:24px 16px 56px}
+  .wrap{padding:22px 16px 56px}
+  .title{font-size:19px}
+  .title-ar{font-size:12.5px}
+  .pv{font-size:10px;letter-spacing:.12em;margin-top:10px}
   #q{font-size:22px}
   .en{font-size:21px}
   .sense{grid-template-columns:1.8em minmax(0,1fr);column-gap:12px;row-gap:3px}
   .sense .sense-ar{grid-column:2;grid-row:1;font-size:17px}
-  .sense .notev{grid-column:2;grid-row:2}
-  .sense .sense-ex{grid-column:2;grid-row:3}
-  .sense .sense-ex-ar{grid-column:2;grid-row:4}
+  .sense .notev{grid-column:1 / -1;grid-row:2;margin-top:3px}
+  .sense .sense-ex{grid-column:1 / -1;grid-row:3}
+  .sense .sense-ex-ar{grid-column:1 / -1;grid-row:4;text-align:right}
   .channels-row{gap:22px}
 }
 
