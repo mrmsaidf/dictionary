@@ -345,6 +345,34 @@
     for (var i = 0; i < key.length; i += 1) h = (h * 31 + key.charCodeAt(i)) % 100003;
     return pool[h % pool.length];
   }
+  var RECENT_KEY = 'kgd-recent';
+  function recentList() {
+    try {
+      var raw = window.localStorage.getItem(RECENT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return arr && arr.length ? arr : [];
+    } catch (e) { return []; }
+  }
+  function remember(word) {
+    var w = String(word || '').trim();
+    if (!w) return;
+    try {
+      var list = recentList().filter(function (x) { return String(x).toLowerCase() !== w.toLowerCase(); });
+      list.unshift(w);
+      window.localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 6)));
+    } catch (e) {}
+  }
+  function recentHTML() {
+    var list = recentList();
+    if (!list.length) return '';
+    var out = '<p class="recentlbl">آخر اللي بحثت عنه</p><div class="recentrow">';
+    for (var i = 0; i < list.length; i += 1) {
+      out += '<button type="button" class="tapchip" data-open="' + esc(list[i]) + '">' + esc(list[i]) + '</button>';
+    }
+    out += '</div>';
+    return out;
+  }
+
   function wordOfDayHTML() {
     var e = wordOfDay();
     if (!e) return '<p class="empty">اكتب كلمة بالإنجليزية أو بالعربية في الصندوق أعلاه.</p>';
@@ -395,7 +423,7 @@
 
     if (!state.q.trim()) {
       title.textContent = 'Mr Mohamed Said';
-      host.innerHTML = '<div class="card emptycard">' + wordOfDayHTML() + '</div>';
+      host.innerHTML = '<div class="card emptycard">' + wordOfDayHTML() + recentHTML() + '</div>';
       return;
     }
 
@@ -447,6 +475,7 @@
     state.view = 'dict';
     state.open = next;
     state.q = next;
+    remember(next);
     document.getElementById('q').value = next;
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
