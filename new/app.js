@@ -531,9 +531,13 @@
       if (state.open) { state.open = ''; render(); return; }
       document.getElementById('q').value = ''; state.q = ''; render();
     });
-    document.getElementById('bottom-search').addEventListener('click', function () {
-      document.getElementById('q').focus();
-    });
+    var bottomSaved = document.getElementById('bottom-saved');
+    if (bottomSaved) {
+      bottomSaved.addEventListener('click', function () {
+        state.view = state.view === 'saved' ? 'dict' : 'saved';
+        render();
+      });
+    }
     document.getElementById('bottom-speak').addEventListener('click', function () {
       if (state.open) speak(state.open, 'us');
       else if (state.q.trim()) speak(state.q.trim(), 'us');
