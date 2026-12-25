@@ -14,6 +14,7 @@
 <meta name="twitter:card" content="summary" />
 <meta name="twitter:title" content="قاموس محمد سعيد الناطق" />
 <meta name="twitter:description" content="قاموس محمد سعيد الناطق: نطق الكلمة، المعنى بالعربي، أمثلة، مرادف ومضاد، وملاحظة الاستخدام." />
+<meta name="kgd-build" content="205" />
 <meta name="theme-color" content="#eaf3ee" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -167,6 +168,12 @@
   .winver { display:inline-block; margin-inline-start:7px; padding:0 7px; border-radius:999px; background:rgba(243,230,190,.22); border:1px solid rgba(243,230,190,.45); font-size:11.5px; vertical-align:1px; }
   .install-win-zip { margin:8px 6px 0; font-size:12px; }
   .install-win-zip a { color:#5a6b7d; text-decoration:underline; }
+  .upd { position:fixed; inset-inline:12px; bottom:12px; z-index:40; max-width:520px; margin:0 auto; background:#fdf8ec; border:1px solid #f3ead9; border-radius:14px; box-shadow:0 6px 18px rgba(14,42,71,.14); padding:12px 14px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:13.5px; }
+  .upd-t { flex:1 1 200px; display:flex; flex-direction:column; gap:2px; }
+  .upd-t b { font-weight:700; color:#0e2a47; }
+  .upd-n { color:#5a6b7d; font-size:12.5px; }
+  .upd-go { flex:none; border:0; border-radius:10px; background:#0e2a47; color:#f3e6be; font:inherit; font-size:13px; font-weight:600; padding:8px 14px; cursor:pointer; }
+  .upd-x { flex:none; border:0; background:transparent; color:#8a94a3; font-size:18px; line-height:1; padding:2px 4px; cursor:pointer; }
   .install-win-note { margin:6px 6px 0; font-size:12.5px; line-height:1.7; color:#8a94a3; }
   .irrtile { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:14px 2px 4px; padding:13px 16px; border-radius:14px; background:#fdf8ec; border:1px solid #ecdfc2; color:#6b5320; font-size:14px; text-decoration:none; }
   .irrtile:active { background:#f8efd9; }
@@ -221,7 +228,12 @@ setTimeout(function () {
   <div class="card" id="app"></div>
   <div id="boot-error" style="display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fff;color:#122b33;font-size:13px;line-height:1.7">محتاج نت أول مرة عشان التطبيق يحمّل القاموس. افتح الصفحة والنت شغال مرة واحدة، وبعدها هيشتغل من غير نت.</div>
 </div>
-<script src="data.js?v=203"></script>
-<script src="app.js?v=203"></script>
+<script src="data.js?v=205"></script>
+<script src="app.js?v=205"></script>
+<div class="upd" id="upd" hidden>
+  <div class="upd-t"><b id="upd-text"></b><span class="upd-n" id="upd-note" hidden></span></div>
+  <button type="button" class="upd-go" id="upd-go"></button>
+  <button type="button" class="upd-x" id="upd-x" aria-label="اقفل التنبيه">×</button>
+</div>
 </body>
 </html>
