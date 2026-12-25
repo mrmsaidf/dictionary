@@ -452,38 +452,6 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // Only inside the app shell: tell a stuck old build that a newer one exists.
-  function initUpdateBar() {
-    var p;
-    try { p = new URLSearchParams(window.location.search); } catch (e) { p = null; }
-    var ua = navigator.userAgent || '';
-    var isAndroid = /Android/i.test(ua);
-    var isShell = (p && p.get('app') === '1') || /;\s*wv\)/i.test(ua) || !!(window.chrome && window.chrome.webview);
-    if (!isShell) return;
-    var running = String((p && (p.get('v') || p.get('version'))) || '').trim().replace(/^v/i, '');
-    fetch('../desktop-version.json?x=' + Date.now(), { cache: 'no-store' }).then(function (r) {
-      return r.ok ? r.json() : null;
-    }).then(function (f) {
-      if (!f) return;
-      var cur = isAndroid ? (f.apk && f.apk.versionName) : f.version;
-      var url = isAndroid ? (f.apk && f.apk.url) : f.url;
-      if (!cur || !url) return;
-      cur = String(cur).replace(/^v/i, '');
-      if (running && running === cur) return;
-      try { if (localStorage.getItem('kgd-updismiss') === cur) return; } catch (e) {}
-      var bar = document.getElementById('upbar');
-      var link = document.getElementById('upbar-link');
-      var x = document.getElementById('upbar-x');
-      if (!bar || !link || !x) return;
-      link.setAttribute('href', url);
-      bar.hidden = false;
-      x.addEventListener('click', function () {
-        bar.hidden = true;
-        try { localStorage.setItem('kgd-updismiss', cur); } catch (e) {}
-      });
-    }).catch(function () {});
-  }
-
   function init() {
     var deep = '';
     try { deep = new URLSearchParams(window.location.search).get('w') || ''; } catch (e) {}
@@ -571,7 +539,6 @@
       else if (state.q.trim()) speak(state.q.trim(), 'us');
     });
     render();
-    initUpdateBar();
   }
 
   window.__reportWord = function () { reportWord(document.getElementById('q').value); };
