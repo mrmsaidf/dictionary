@@ -5,6 +5,8 @@
   var POS = { n: 'اسم', v: 'فعل', adj: 'صفة', adv: 'ظرف', prep: 'حرف جر', pron: 'ضمير', conj: 'حرف ربط', det: 'أداة', num: 'عدد', interj: 'تعبير', part: 'أداة', pn: 'علم' };
   var AR = /[\u0600-\u06FF]/;
   var KIND = { phr: 'عبارة', pair: 'كلمتان', name: 'اسم علم' };
+  // Domain track: a small quiet label so a translator knows the term belongs to law, medicine, and so on.
+  var DOMAINS = { teaching: 'تعليم', translation: 'ترجمة', research: 'بحث', science: 'علم', business: 'أعمال', law: 'قانون', medicine: 'طب', technology: 'تقنية' };
 
   var state = { q: '', dir: 'en', src: 'all', sec: 'all', limit: 40, open: {}, speaking: '' };
   // Set this to the report endpoint once the owner picks a route. Empty means the
@@ -378,7 +380,7 @@
   function rowHTML(e) {
     var open = !!state.open[e.w];
     var h = '<li class="row"><div class="rowline">';
-    h += '<button type="button" class="wordbtn" data-toggle="' + esc(e.w) + '" aria-expanded="' + open + '"><span class="en">' + esc(e.w) + '</span><span class="ar">' + esc(e.ar) + '</span>' + (e._arh && e._arh !== e.ar ? '<span class="kind">' + esc(e._arh) + '</span>' : '') + (e.k && KIND[e.k] ? '<span class="kind">' + KIND[e.k] + '</span>' : '') + (e.ipa ? '<span class="rowipa" dir="ltr">' + esc(e.ipa) + '</span>' : '') + (e.def ? '<span class="rowdef" dir="ltr">' + esc(e.def) + '</span>' : '') + '</button>';
+    h += '<button type="button" class="wordbtn" data-toggle="' + esc(e.w) + '" aria-expanded="' + open + '"><span class="en">' + esc(e.w) + '</span><span class="ar">' + esc(e.ar) + '</span>' + (e._arh && e._arh !== e.ar ? '<span class="kind">' + esc(e._arh) + '</span>' : '') + (e.k && KIND[e.k] ? '<span class="kind">' + KIND[e.k] + '</span>' : '') + (e.dom && DOMAINS[e.dom] ? '<span class="dom">' + DOMAINS[e.dom] + '</span>' : '') + (e.ipa ? '<span class="rowipa" dir="ltr">' + esc(e.ipa) + '</span>' : '') + (e.def ? '<span class="rowdef" dir="ltr">' + esc(e.def) + '</span>' : '') + '</button>';
     h += '<button type="button" class="play' + (state.speaking === e.w ? ' on' : '') + '" data-speak="' + esc(e.w) + '" aria-label="اسمع نطق ' + esc(e.w) + '">' + speaker + '</button>';
     h += '<span class="chev' + (open ? ' open' : '') + '" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
     h += '</div>';
