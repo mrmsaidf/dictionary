@@ -67,6 +67,8 @@ button{font:inherit}
 .rowline .a{font-family:"Noto Naskh Arabic",serif;font-size:15px;color:var(--ar)}
 .rowline .d{margin-inline-start:auto;font-size:12px;color:var(--grey)}
 .empty{padding:18px 2px;font-size:14.5px;color:var(--grey)}
+.emptycard{padding:14px 16px 15px;margin:12px 14px}
+.emptycard .empty{padding:0;margin:0;line-height:1.75}
 .count{font-size:12px;color:var(--grey);margin:10px 0 0}
 
 .foot{background:#fff;border-top:1px solid var(--line);margin-top:10px;padding:16px 16px 24px;text-align:center}
@@ -79,6 +81,7 @@ button{font:inherit}
 .qr img{width:82px;height:82px;display:block;border-radius:4px}
 .qr span{font-size:11.5px;color:var(--grey)}
 .counters{margin:10px 0 0;font-size:11.5px;color:var(--grey)}
+.inapp .pills,.inapp .winnote{display:none}
 .reportlink{margin:8px 0 0;font-size:12px}
 .reportlink a{color:var(--grey);text-decoration:none;border-bottom:1px dotted #b7b7b0}
 .irrlink{display:block;margin:10px 0 0;font-size:12.5px;color:var(--chipink);text-decoration:none}
