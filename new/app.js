@@ -159,7 +159,7 @@
     var list = saved();
     var html = '<div class="card"><div class="savedbar"><h2>الكلمات المحفوظة</h2><button type="button" data-act="close-saved">رجوع</button></div>';
     if (!list.length) {
-      html += '<p class="empty">مفيش كلمات محفوظة. دوس النجمة جنب أي كلمة عشان تحفظها هنا.</p>';
+      html += '<p class="empty">لا توجد كلمات محفوظة. اضغط النجمة بجوار أي كلمة لحفظها هنا.</p>';
     } else {
       list.forEach(function (w) {
         var e = null;
@@ -179,6 +179,8 @@
     var title = document.getElementById('topword');
     var star = document.getElementById('star');
     var notebook = document.getElementById('notebook');
+    var tabs = document.querySelector('.tabs');
+    if (tabs) tabs.hidden = true;
 
     if (state.view === 'saved') {
       title.textContent = 'المحفوظة';
@@ -196,6 +198,7 @@
       if (!e) { state.open = ''; }
       else {
         title.textContent = e.w;
+        if (tabs) tabs.hidden = false;
         host.innerHTML = '<div class="card"><p class="dictname">Mr Mohamed Said Dictionary<span>قاموس محمد سعيد الناطق</span></p>' + entryHTML(e) + '</div>';
         return;
       }
@@ -203,7 +206,7 @@
 
     if (!state.q.trim()) {
       title.textContent = 'Mr Mohamed Said';
-      host.innerHTML = '<div class="card"><p class="empty">اكتب كلمة إنجليزي أو عربي في الصندوق فوق.</p>' +
+      host.innerHTML = '<div class="card"><p class="empty">اكتب كلمة بالإنجليزية أو بالعربية في الصندوق أعلاه.</p>' +
         '<p class="count">' + DATA.length.toLocaleString('en-US') + ' كلمة في القاموس</p></div>';
       return;
     }
@@ -212,7 +215,7 @@
     title.textContent = state.q.trim();
     var html = '<div class="card">';
     if (!rows.length) {
-      html += '<p class="empty">مفيش «' + esc(state.q.trim()) + '» في القاموس.</p>';
+      html += '<p class="empty">لا توجد كلمة «' + esc(state.q.trim()) + '» في القاموس.</p>';
     } else {
       rows.slice(0, 60).forEach(function (e) {
         html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span><span class="d">' + esc(e.ipa || '') + '</span></div>';

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-<link rel="stylesheet" href="style.css?v=1" />
+<link rel="stylesheet" href="style.css?v=2" />
 </head>
 <body>
 
@@ -30,7 +30,7 @@
 <div class="searchbar">
   <div class="field">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
-    <input id="q" type="search" placeholder="اكتب كلمة إنجليزي أو عربي" aria-label="ابحث عن كلمة" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" />
+    <input id="q" type="search" placeholder="اكتب كلمة بالإنجليزية أو بالعربية" aria-label="ابحث عن كلمة" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" />
   </div>
 </div>
 
@@ -58,8 +58,8 @@
   <button aria-label="أعلى الصفحة" id="bottom-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
 </div>
 
-<script src="../data.js?v=213"></script>
-<script src="app.js?v=1"></script>
+<script src="../data.js?v=214"></script>
+<script src="app.js?v=214"></script>
 <script>
 document.getElementById('bottom-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 (function () {
@@ -67,7 +67,7 @@ document.getElementById('bottom-top').addEventListener('click', function () { wi
   var REPORT_FIELD = 'entry.1415927539';
   document.getElementById('report').addEventListener('click', function (ev) {
     ev.preventDefault();
-    var w = window.prompt('اكتب الكلمة اللي مش لاقيها');
+    var w = window.prompt('اكتب الكلمة التي لم تجدها');
     if (!w) return;
     fetch(REPORT_URL, {
       method: 'POST',
