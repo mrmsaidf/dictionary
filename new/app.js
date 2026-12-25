@@ -6,7 +6,7 @@
   var DOM = { teaching: 'تعليم', translation: 'ترجمة', search: 'بحث', science: 'علم', business: 'أعمال', law: 'قانون', medicine: 'طب', tech: 'تقنية' };
   var SAVE_KEY = 'kgd-saved-words';
 
-  var state = { q: '', mode: 'all', tab: 'all', open: '', view: 'dict', speaking: '' };
+  var state = { q: '', mode: 'all', tab: 'all', open: '', view: 'dict', speaking: '', hist: [] };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -78,22 +78,64 @@
     return out.map(function (o) { return o.e; });
   }
 
+  var BY = {}, WMAP = {};
+  (function () {
+    for (var i = 0; i < DATA.length; i += 1) {
+      var k = DATA[i].w;
+      if (!BY[k]) BY[k] = DATA[i];
+      var low = k.toLowerCase();
+      if (!WMAP[low]) WMAP[low] = k;
+    }
+  })();
+
+  function has(w) { return !!(w && BY[w]); }
+
+  // A word inside a definition or an example: tappable only when the dictionary
+  // has it, so nothing on the page invites a dead end.
+  function tapWords(text, self) {
+    var src = String(text || ''), out = '', i = 0, m;
+    var re = /[A-Za-z][A-Za-z'\u2019-]*/g;
+    while ((m = re.exec(src))) {
+      out += esc(src.slice(i, m.index));
+      var raw = m[0], low = raw.toLowerCase();
+      var hit = WMAP[low];
+      if (hit && raw.length >= 3 && low !== String(self || '').toLowerCase()) {
+        out += '<button type="button" class="tw" data-open="' + esc(hit) + '">' + esc(raw) + '</button>';
+      } else {
+        out += esc(raw);
+      }
+      i = m.index + raw.length;
+    }
+    out += esc(src.slice(i));
+    return out;
+  }
+
+  // A chip that always invites a tap: if the phrase itself has an entry it opens
+  // that, otherwise its words are tapped one by one.
+  function tapChip(text, self) {
+    var t = String(text || '').trim();
+    if (!t) return '';
+    if (has(t)) return '<button type="button" class="tapchip" data-open="' + esc(t) + '">' + esc(t) + '</button>';
+    if (t.indexOf(' ') === -1) return '<button type="button" class="tapchip miss" data-open="' + esc(t) + '">' + esc(t) + '</button>';
+    return '<span class="phrase">' + tapWords(t, self) + '</span>';
+  }
+
   function senseBlock(e) {
     var out = '';
     if (e.sen && e.sen.length) {
       e.sen.forEach(function (s, idx) {
         out += '<div class="sense">';
         out += '<div class="snum">' + (idx + 1) + '</div>';
-        out += '<div class="gloss">(' + esc(s.def) + ')</div>';
+        out += '<div class="gloss">(' + tapWords(s.def, e.w) + ')</div>';
         out += '<div class="armean"><b>' + esc(s.ar) + '</b><span class="pos">' + esc(POS[s.p] || s.p || '') + '</span></div>';
-        if (s.ex) out += '<div class="exrow"><span class="ex">' + esc(s.ex) + '</span><span class="exar">' + esc(s.exAr || '') + '</span></div>';
+        if (s.ex) out += '<div class="exrow"><span class="ex">' + tapWords(s.ex, e.w) + '</span><span class="exar">' + esc(s.exAr || '') + '</span></div>';
         out += '</div>';
       });
     } else {
       out += '<div class="sense"><div class="snum">1</div>';
-      out += '<div class="gloss">(' + esc(e.def) + ')</div>';
+      out += '<div class="gloss">(' + tapWords(e.def, e.w) + ')</div>';
       out += '<div class="armean"><b>' + esc(e.ar) + '</b><span class="pos">' + esc(POS[e.p] || e.p || '') + '</span></div>';
-      if (e.ex && e.ex[0]) out += '<div class="exrow"><span class="ex">' + esc(e.ex[0]) + '</span></div>';
+      if (e.ex && e.ex[0]) out += '<div class="exrow"><span class="ex">' + tapWords(e.ex[0], e.w) + '</span></div>';
       out += '</div>';
     }
     return out;
@@ -125,19 +167,19 @@
       if (e.reg) out += '<div class="block"><h3>Register</h3><div class="kv"><span class="arl">' + esc(e.reg) + '</span></div></div>';
       if (e.col && e.col.length) {
         out += '<div class="block"><h3>Collocations</h3>';
-        e.col.forEach(function (c) { out += '<div class="kv"><span class="en">' + esc(c.p) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
+        e.col.forEach(function (c) { out += '<div class="kv"><span class="en">' + tapChip(c.p, e.w) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
         out += '</div>';
       }
       if (e.pre && e.pre.length) {
         out += '<div class="block"><h3>Prepositions</h3>';
-        e.pre.forEach(function (c) { out += '<div class="kv"><span class="en">' + esc(c.p) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
+        e.pre.forEach(function (c) { out += '<div class="kv"><span class="en">' + tapChip(c.p, e.w) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
         out += '</div>';
       }
-      if (e.der && e.der.length) out += '<div class="block"><h3>Derived</h3><div class="kv"><span class="en">' + esc(e.der.join(', ')) + '</span></div></div>';
+      if (e.der && e.der.length) out += '<div class="block"><h3>Derived</h3><div class="kv"><span class="en">' + e.der.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
     }
     if (tab === 'all' || tab === 'synonyms') {
-      if (e.syn && e.syn.length) out += '<div class="block"><h3>Synonyms</h3><div class="kv"><span class="en">' + esc(e.syn.join(', ')) + '</span></div></div>';
-      if (e.ant && e.ant.length) out += '<div class="block"><h3>Antonyms</h3><div class="kv"><span class="en">' + esc(e.ant.join(', ')) + '</span></div></div>';
+      if (e.syn && e.syn.length) out += '<div class="block"><h3>Synonyms</h3><div class="kv"><span class="en">' + e.syn.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
+      if (e.ant && e.ant.length) out += '<div class="block"><h3>Antonyms</h3><div class="kv"><span class="en">' + e.ant.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
     }
     if (tab === 'all' || tab === 'examples') {
       if (e.sen && e.sen.length) {
@@ -145,7 +187,7 @@
         if (pairs.length) {
           out += '<div class="block"><h3>Examples</h3>';
           pairs.forEach(function (sn) {
-            out += '<div class="kv exline"><span class="ex">' + esc(sn.ex) + '</span>';
+            out += '<div class="kv exline"><span class="ex">' + tapWords(sn.ex, e.w) + '</span>';
             if (sn.exAr) out += '<span class="arl">' + esc(sn.exAr) + '</span>';
             out += '</div>';
           });
@@ -155,7 +197,7 @@
         var ex = e.ex || [];
         if (ex.length) {
           out += '<div class="block"><h3>Examples</h3>';
-          ex.forEach(function (s) { out += '<div class="kv exline"><span class="ex">' + esc(s) + '</span></div>'; });
+          ex.forEach(function (s) { out += '<div class="kv exline"><span class="ex">' + tapWords(s, e.w) + '</span></div>'; });
           out += '</div>';
         }
       }
@@ -208,7 +250,13 @@
     if (state.open) {
       var e = null;
       for (var i = 0; i < DATA.length; i += 1) { if (DATA[i].w === state.open) { e = DATA[i]; break; } }
-      if (!e) { state.open = ''; }
+      if (!e) {
+        title.textContent = state.open;
+        if (tabs) tabs.hidden = true;
+        host.innerHTML = '<div class="card"><p class="empty">مفيش «' + esc(state.open) + '» في القاموس لسه.</p>' +
+          '<p class="missnote">دي كلمة جوه معنى أو مثال، ومش مضافة ككلمة لوحدها. لو محتاجها، ابعت لنا عليها من «أبلغ عن كلمة غير موجودة» تحت.</p></div>';
+        return;
+      }
       else {
         title.textContent = e.w;
         if (tabs) tabs.hidden = false;
@@ -239,10 +287,13 @@
   }
 
   function openWord(w) {
+    var next = String(w || '').trim();
+    if (!next) return;
+    if (state.open && state.open !== next) state.hist.push(state.open);
     state.view = 'dict';
-    state.open = w;
-    state.q = w;
-    document.getElementById('q').value = w;
+    state.open = next;
+    state.q = next;
+    document.getElementById('q').value = next;
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -254,6 +305,7 @@
     document.getElementById('q').addEventListener('input', function (ev) {
       state.q = ev.target.value;
       state.open = '';
+      state.hist = [];
       state.view = 'dict';
       render();
     });
@@ -290,6 +342,15 @@
     });
     document.getElementById('back').addEventListener('click', function () {
       if (state.view === 'saved') { state.view = 'dict'; render(); return; }
+      if (state.hist.length) {
+        var prev = state.hist.pop();
+        state.open = prev;
+        state.q = prev;
+        document.getElementById('q').value = prev;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
       if (state.open) { state.open = ''; render(); return; }
       document.getElementById('q').value = ''; state.q = ''; render();
     });
