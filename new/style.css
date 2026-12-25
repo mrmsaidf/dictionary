@@ -196,3 +196,8 @@ button{font:inherit}
 .upbar[hidden]{display:none}
 .upbar a{color:#0b4f8f;font-weight:600;text-decoration:underline;text-underline-offset:2px}
 .upbar button{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;padding:0;font:inherit;font-size:15px;line-height:1;color:#8a7333;background:transparent;border:0;cursor:pointer}
+.upurl{font-size:11px;color:#7a6524;direction:ltr;word-break:break-all}
+.upcheck{margin:8px 0 4px;text-align:center;font-size:12px;color:var(--grey)}
+.upcheck button{padding:4px 10px;font:inherit;font-size:11.5px;color:#0b4f8f;background:#fff;border:1px solid var(--line);border-radius:999px;cursor:pointer}
+.upcheck button:hover{border-color:#1a73c7}
+.upcheck span{margin-inline-start:8px}
