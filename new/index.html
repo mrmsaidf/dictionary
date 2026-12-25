@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-<link rel="stylesheet" href="style.css?v=231" />
+<link rel="stylesheet" href="style.css?v=232" />
 <script>/* inside the app shell the download bits are pointless */
 (function () { try { if (/[?&]app=1(?:&|#|$)/.test(location.search)) { document.documentElement.className += " inapp"; } } catch (e) {} })();
 </script>
@@ -73,8 +73,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<script src="../data.js?v=231"></script>
-<script src="app.js?v=231"></script>
+<script src="../data.js?v=232"></script>
+<script src="app.js?v=232"></script>
 <script>
 document.getElementById('bottom-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 (function () {
@@ -82,6 +82,7 @@ document.getElementById('bottom-top').addEventListener('click', function () { wi
   var REPORT_FIELD = 'entry.1415927539';
   document.getElementById('report').addEventListener('click', function (ev) {
     ev.preventDefault();
+    if (window.__reportWord) { window.__reportWord(); return; }
     var w = window.prompt('اكتب الكلمة التي لم تجدها');
     if (!w) return;
     fetch(REPORT_URL, {
