@@ -164,3 +164,4 @@ button{font:inherit}
 /* labels under the bottom-bar icons */
 .bottom button{flex-direction:column;gap:2px}
 .blbl{font-style:normal;font-size:9.5px;line-height:1;letter-spacing:.02em;opacity:.95}
+.emptycard .wodlabel,.emptycard .wodrow,.emptycard .wodex{max-width:720px;margin-left:auto;margin-right:0}
