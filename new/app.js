@@ -183,7 +183,7 @@
         html += '<button class="rm" type="button" data-remove="' + esc(e.w) + '">امسح</button></div>';
       });
     }
-    html += '<p class="count">' + list.length + ' كلمة محفوظة</p></div>';
+    html += '</div>';
     return html;
   }
 
@@ -219,8 +219,7 @@
 
     if (!state.q.trim()) {
       title.textContent = 'Mr Mohamed Said';
-      host.innerHTML = '<div class="card"><p class="empty">اكتب كلمة بالإنجليزية أو بالعربية في الصندوق أعلاه.</p>' +
-        '<p class="count">' + DATA.length.toLocaleString('en-US') + ' كلمة في القاموس</p></div>';
+      host.innerHTML = '<div class="card emptycard"><p class="empty">اكتب كلمة بالإنجليزية أو بالعربية في الصندوق أعلاه.</p></div>';
       return;
     }
 
@@ -233,7 +232,7 @@
       rows.slice(0, 60).forEach(function (e) {
         html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span><span class="d">' + esc(e.ipa || '') + '</span></div>';
       });
-      html += '<p class="count">' + rows.length + ' نتيجة</p>';
+
     }
     html += '</div>';
     host.innerHTML = html;
@@ -301,32 +300,6 @@
       if (state.open) speak(state.open, 'us');
       else if (state.q.trim()) speak(state.q.trim(), 'us');
     });
-    (function counters() {
-      var el = document.getElementById('counters');
-      if (!el) return;
-      var BASE = 'https://abacus.jasoncameron.dev', NS = 'mrmsaidf-dictionary';
-      var s = { visits: null, apk: null, win: null };
-      function paint() {
-        var parts = [];
-        if (s.visits !== null) parts.push('الزيارات ' + s.visits);
-        if (s.apk !== null) parts.push('تحميل أندرويد ' + s.apk);
-        if (s.win !== null) parts.push('تحميل ويندوز ' + s.win);
-        el.textContent = parts.join(' · ');
-        el.hidden = !parts.length;
-      }
-      function call(kind, key) {
-        return fetch(BASE + '/' + kind + '/' + NS + '/' + key, { cache: 'no-store' })
-          .then(function (r) { if (r.status === 404) return { value: 0 }; return r.ok ? r.json() : null; })
-          .then(function (j) { return j && typeof j.value === 'number' ? j.value : null; })
-          .catch(function () { return null; });
-      }
-      var seen = false;
-      try { seen = sessionStorage.getItem('kgd-counted') === '1'; } catch (e) {}
-      call(seen ? 'get' : 'hit', 'visits').then(function (v) { s.visits = v; paint(); });
-      try { sessionStorage.setItem('kgd-counted', '1'); } catch (e) {}
-      call('get', 'apk').then(function (v) { s.apk = v; paint(); });
-      call('get', 'win').then(function (v) { s.win = v; paint(); });
-    })();
     render();
   }
 
