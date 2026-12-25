@@ -128,3 +128,7 @@ button{font:inherit}
 .ex,.kv .ex,.block .ex{direction:ltr;unicode-bidi:isolate;text-align:left;display:inline-block}
 .kv{direction:rtl}
 .exline{justify-content:flex-end}
+
+/* WebView2 hint under the Windows pill: small and quiet, but readable */
+.winnote{margin:9px 2px 0;font-size:12px;line-height:1.85;color:#6b737d;text-align:center}
+.winnote a{color:#1c66b8;text-decoration:underline}
