@@ -652,6 +652,93 @@
     }
   }
 
+  // A quiet update notice. The page reads app-version.json once, a couple of
+  // seconds after load, and only when the browser is online. One line per new
+  // version, remembered in localStorage, so it never nags and never fires again
+  // once the build has been seen or taken.
+  // True only inside the installed shell, so a website visitor who never
+  // installed the app is not told to update it.
+  function inApp() {
+    try {
+      if (window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.navigator.standalone === true) return true;
+      if (/[?&]app=1\b/.test(window.location.search)) return true;
+      if (window.KGD_APP === true) return true;
+    } catch (e) {}
+    return false;
+  }
+
+  function checkUpdate() {
+    var meta = document.querySelector('meta[name="kgd-build"]');
+    var build = meta ? parseInt(meta.getAttribute('content'), 10) : 0;
+    if (!build) return;
+    if (navigator.onLine === false) return;
+    var seenWeb = 0, seenApk = 0;
+    try {
+      seenWeb = parseInt(localStorage.getItem('kgd-seen-web') || '0', 10) || 0;
+      seenApk = parseInt(localStorage.getItem('kgd-seen-apk') || '0', 10) || 0;
+    } catch (e) {}
+    fetch('app-version.json', { cache: 'no-store' }).then(function (r) {
+      return r && r.ok ? r.json() : null;
+    }).then(function (v) {
+      if (!v) return;
+      var web = v.web && v.web.build ? parseInt(v.web.build, 10) : 0;
+      var apk = v.android || {};
+      var apkCode = apk.versionCode ? parseInt(apk.versionCode, 10) : 0;
+      var kind = null, label = '', note = '', url = '';
+      if (web && web > build && web > seenWeb) {
+        kind = 'web';
+        label = 'فيه نسخة أحدث من القاموس';
+        note = (v.web.notes || '').trim();
+        url = '';
+      } else if (apkCode && apkCode > seenApk && inApp()) {
+        kind = 'apk';
+        label = 'فيه تحديث لتطبيق أندرويد' + (apk.version ? ' (' + apk.version + ')' : '');
+        note = (apk.notes || '').trim();
+        url = apk.url || 'dictionary.apk';
+      }
+      if (!kind) return;
+      var bar = document.getElementById('upd');
+      if (!bar) return;
+      document.getElementById('upd-text').textContent = label;
+      var n = document.getElementById('upd-note');
+      if (note) { n.textContent = note; n.hidden = false; } else { n.hidden = true; }
+      var go = document.getElementById('upd-go');
+      go.textContent = kind === 'apk' ? 'حمّل التحديث' : 'حدّث الصفحة';
+      function remember() {
+        try {
+          if (kind === 'web') localStorage.setItem('kgd-seen-web', String(web));
+          else localStorage.setItem('kgd-seen-apk', String(apkCode));
+        } catch (e) {}
+      }
+      go.addEventListener('click', function () {
+        remember();
+        bar.hidden = true;
+        if (kind === 'apk') {
+          var a = document.createElement('a');
+          a.href = url;
+          a.setAttribute('download', '');
+          document.body.appendChild(a);
+          a.click();
+          a.parentNode.removeChild(a);
+        } else {
+          window.location.reload();
+        }
+      });
+      document.getElementById('upd-x').addEventListener('click', function () {
+        remember();
+        bar.hidden = true;
+      });
+      bar.hidden = false;
+    }).catch(function () {});
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+
+  function later(fn) {
+    if ('requestIdleCallback' in window) requestIdleCallback(fn, { timeout: 4000 });
+    else setTimeout(fn, 2200);
+  }
+  window.addEventListener('load', function () { later(checkUpdate); });
 })();
