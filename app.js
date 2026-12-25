@@ -452,7 +452,6 @@
     html += '<p class="install-win-note" id="install-win-note" hidden>ينزّل ملف مضغوط، تفكّه وتدوس على الأيقونة.</p>';
     html += '</div>';
     html += '<div class="channels">';
-    html += '<p class="counters" id="counters" hidden></p>';
     html += '<p class="reportlink" id="reportlink" hidden><a href="#" id="report-any">أبلغ عن كلمة غير موجودة</a></p>';
     html += '<div class="channels-row">';
     html += '<a class="ch" href="https://www.youtube.com/@MrMohamed88" target="_blank" rel="noopener">';
@@ -602,41 +601,6 @@
       });
     })();
 
-    (function counters() {
-      var el = document.getElementById('counters');
-      if (!el) return;
-      var NS = 'mrmsaidf-dictionary';
-      var BASE = 'https://abacus.jasoncameron.dev';
-      var state = { visits: null, apk: null, win: null };
-      function paint() {
-        var parts = [];
-        if (state.visits !== null) parts.push('الزيارات ' + state.visits);
-        if (state.apk !== null) parts.push('تحميل أندرويد ' + state.apk);
-        if (state.win !== null) parts.push('تحميل ويندوز ' + state.win);
-        if (!parts.length) { el.hidden = true; return; }
-        el.textContent = parts.join(' · ');
-        el.hidden = false;
-      }
-      function call(kind, key) {
-        return fetch(BASE + '/' + kind + '/' + NS + '/' + key, { cache: 'no-store' })
-          .then(function (r) { if (r.status === 404) return { value: 0 }; return r.ok ? r.json() : null; })
-          .then(function (j) { return j && typeof j.value === 'number' ? j.value : null; })
-          .catch(function () { return null; });
-      }
-      var seen = false;
-      try { seen = sessionStorage.getItem('kgd-counted') === '1'; } catch (e) {}
-      call(seen ? 'get' : 'hit', 'visits').then(function (v) { state.visits = v; paint(); });
-      try { sessionStorage.setItem('kgd-counted', '1'); } catch (e) {}
-      call('get', 'apk').then(function (v) { state.apk = v; paint(); });
-      call('get', 'win').then(function (v) { state.win = v; paint(); });
-      function bump(key, setter) {
-        call('hit', key).then(function (v) { if (v !== null) { setter(v); paint(); } });
-      }
-      var apk = document.getElementById('install-apk');
-      var win = document.getElementById('install-win');
-      if (apk) apk.addEventListener('click', function () { bump('apk', function (v) { state.apk = v; }); });
-      if (win) win.addEventListener('click', function () { bump('win', function (v) { state.win = v; }); });
-    })();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
