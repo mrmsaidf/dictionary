@@ -1,17 +1,17 @@
 {
   "web": {
-    "build": 225,
-    "notes": "اتشالت أزرار التحميل وسطر WebView2 من الصفحة، وسطور المعاني والجدول بقوا في بلوك واحد على اليمين."
+    "build": 226,
+    "notes": "الكلمة كلها بقت في عمود واحد على اليمين: النطق والمعاني والسطور تحته."
   },
   "android": {
-    "version": "2.1.5",
-    "versionCode": 16,
-    "url": "dictionary-2.1.5.apk",
+    "version": "1.2",
+    "versionCode": 3,
+    "url": "dictionary.apk",
     "notes": "نسخة التطبيق اللي على جهازك."
   },
   "windows": {
-    "version": "2.1.5",
-    "url": "MrMohamedSaidDictionary-2.1.5.exe",
+    "version": "1.5.0",
+    "url": "MrMohamedSaidDictionary-1.5.0.exe",
     "notes": "برنامج ويندوز بيتثبت على الجهاز."
   }
 }
