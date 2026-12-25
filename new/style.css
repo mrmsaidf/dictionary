@@ -148,3 +148,19 @@ button{font:inherit}
 /* one reading column: the whole entry hugs the right edge at 720px */
 .dictname,.pronrow,.chiprow,.sense,.block,.credit{max-width:720px;margin-left:auto;margin-right:0}
 .inapp .pills,.inapp .winnote{display:none}
+
+/* كلمة اليوم */
+.wodlabel{margin:0 0 6px;font-size:11px;letter-spacing:.10em;color:var(--grey);font-weight:700}
+.wodrow{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.wodw{font-family:"Source Serif 4",Georgia,serif;font-size:20px;font-weight:600;color:var(--ink);direction:ltr}
+.woda{font-family:"Noto Naskh Arabic",serif;font-size:16px;color:var(--ar)}
+.wodex{margin:6px 0 0;font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:14.5px;line-height:1.5;color:var(--ink)}
+/* smaller download area */
+.pills{gap:6px;margin-bottom:6px}
+.pill{font-size:11px;padding:4px 9px;border-radius:6px}
+.pill svg{width:11px;height:11px}
+.winnote{margin:4px 2px 0;font-size:11.5px;line-height:1.5;color:#6b737d;text-align:center}
+.winnote a{color:#1c66b8;text-decoration:none;border-bottom:1px dotted #b7b7b0}
+/* labels under the bottom-bar icons */
+.bottom button{flex-direction:column;gap:2px}
+.blbl{font-style:normal;font-size:9.5px;line-height:1;letter-spacing:.02em;opacity:.95}
