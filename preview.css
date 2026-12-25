@@ -23,17 +23,17 @@ body{color:var(--ink);font-family:"Noto Naskh Arabic","Segoe UI",serif;-webkit-f
 .title-ar{font-family:"Noto Naskh Arabic",serif;font-size:13.5px;font-weight:400;color:var(--mut);margin:4px 0 0}
 
 /* search: rule, not box */
-.field{background:transparent;border:0;border-bottom:1.5px solid #cfcfc8;border-radius:0;height:62px;padding:0 2px;box-shadow:none}
+.field{background:transparent;border:0;border-bottom:1.5px solid #b6b6ae;border-radius:0;height:62px;padding:0 2px;box-shadow:none}
 .field:focus-within{border-bottom-color:var(--accent);box-shadow:none}
-.field svg{color:#a2a29c}
+.field svg{color:#6f7276}
 #q{font-family:"Source Serif 4",Georgia,serif;font-size:25px;color:var(--ink)}
-#q::placeholder{color:#a8a8a2;font-size:18px}
+#q::placeholder{color:#767670;font-size:18px}
 .seg{background:transparent;border-radius:0;padding:0;gap:18px;margin-top:14px}
-.seg button{flex:none;border-radius:0;padding:4px 0;font-family:"Noto Naskh Arabic",serif;font-size:13.5px;font-weight:600;color:#8b8b86;border-bottom:1.5px solid transparent}
+.seg button{flex:none;border-radius:0;padding:4px 0;font-family:"Noto Naskh Arabic",serif;font-size:13.5px;font-weight:600;color:#6b6b66;border-bottom:1.5px solid transparent}
 .seg button.on{background:none;color:var(--accent);border-bottom-color:var(--accent)}
 .chips button{background:transparent;border:1px solid var(--hair);color:#4a4d51;font-size:12.5px;border-radius:0;padding:5px 11px}
 .chips button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
-.count{color:#a2a29c;font-size:12px}
+.count{color:#6f7276;font-size:12px}
 
 /* result rows */
 ul.list{margin:6px 0 0}
@@ -45,22 +45,22 @@ li.row:first-child{border-top:0}
 .chev{margin-inline-start:auto}
 .en{font-family:"Source Serif 4",Georgia,serif;font-size:23px;font-weight:600;color:var(--ink);line-height:1.25;letter-spacing:0}
 .ar{font-family:"Noto Naskh Arabic",serif;font-size:15px;color:#3d4044;line-height:1.5}
-.rowipa{font-family:"Source Serif 4",Georgia,serif;font-size:12.5px;color:#8b8b86}
-.rowdef{font-family:"Source Serif 4",Georgia,serif;font-size:12.5px;color:#a2a29c}
-.dom,.kind{background:transparent;border:0;padding:0;margin-inline-start:0;color:#8b8b86;font-size:11.5px}
+.rowipa{font-family:"Source Serif 4",Georgia,serif;font-size:12.5px;color:#6b6b66}
+.rowdef{font-family:"Source Serif 4",Georgia,serif;font-size:12.5px;color:#6f7276}
+.dom,.kind{background:transparent;border:0;padding:0;margin-inline-start:0;color:#6b6b66;font-size:11.5px}
 .play{border:0;background:transparent;color:var(--accent);width:32px;height:32px;min-width:32px}
 .play.on{background:var(--accent);color:#fff}
-.chev{color:#cdcdc6}
+.chev{color:#b3b3ab}
 
 /* expanded entry */
 .entry{background:transparent;border:0;border-top:0;border-radius:0;box-shadow:none;padding:2px 0 30px;gap:15px}
 .entry-top{justify-content:flex-start;gap:10px}
-.postag{border:0;background:transparent;padding:0;color:#8b8b86;font-size:12px}
+.postag{border:0;background:transparent;padding:0;color:#6b6b66;font-size:12px}
 .say{background:transparent;color:var(--accent);border:1px solid #dcdcd6;border-radius:999px;font-family:"Source Serif 4",Georgia,serif;font-size:12.5px;font-weight:600;padding:7px 15px;min-height:0}
 .say.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .ipa{font-family:"Source Serif 4",Georgia,serif;font-size:16px;color:var(--accent)}
-.tag{border:0;background:transparent;padding:0;color:#a2a29c;font-size:11px}
-.key{font-family:"Source Serif 4",Georgia,serif;font-size:11.5px;color:#a2a29c;min-width:64px;font-weight:400}
+.tag{border:0;background:transparent;padding:0;color:#6f7276;font-size:11px}
+.key{font-family:"Source Serif 4",Georgia,serif;font-size:11.5px;color:#6f7276;min-width:64px;font-weight:400}
 .val{font-family:"Noto Naskh Arabic",serif;font-size:16px}
 .antar{color:var(--mut);font-size:13px}
 .colar{color:var(--mut);font-size:13.5px}
@@ -71,7 +71,7 @@ li.row:first-child{border-top:0}
 
 /* senses: number | English | Arabic, side by side */
 .cols.notes.senses{display:block;border-top:1px solid var(--hair);padding-top:18px;margin-top:4px}
-.cols.notes.senses>.key{display:block;margin-bottom:14px;color:#a2a29c}
+.cols.notes.senses>.key{display:block;margin-bottom:14px;color:#6f7276}
 .sense{display:grid;grid-template-columns:2.1em auto minmax(0,1fr);column-gap:14px;row-gap:4px;border-top:0;padding:0 0 26px}
 .sense:last-of-type{padding-bottom:4px}
 .sense .notel{grid-column:1;grid-row:1;font-family:"Source Serif 4",Georgia,serif;font-size:13.5px;font-weight:700;color:var(--accent);min-width:0;line-height:1.8}
@@ -83,43 +83,52 @@ li.row:first-child{border-top:0}
 /* examples, notes, extras */
 .exs{gap:9px}
 .ex span{font-family:"Source Serif 4",Georgia,serif;font-style:italic;font-size:15px;line-height:1.6;color:#3d4044}
-.ex .mine{font-style:normal;font-size:9.5px;letter-spacing:.06em;border:0;color:#b5b5ae;padding:0}
-.notel{color:#a2a29c;font-size:11.5px;font-family:"Source Serif 4",Georgia,serif;font-weight:400;min-width:70px}
+.ex .mine{font-style:normal;font-size:9.5px;letter-spacing:.06em;border:0;color:#7d7d76;padding:0}
+.notel{color:#6f7276;font-size:11.5px;font-family:"Source Serif 4",Georgia,serif;font-weight:400;min-width:70px}
 .notev{font-family:"Noto Naskh Arabic",serif;font-size:14.5px;color:#2c2f33;line-height:1.75}
 .notes .notev[dir=ltr]{font-family:"Source Serif 4",Georgia,serif;font-size:14px;line-height:1.6}
 .xr{color:var(--accent);border-bottom-color:#c9d2dd;font-family:"Source Serif 4",Georgia,serif}
 .verlink a{color:var(--accent);border-bottom-color:#c9d2dd}
-.credit{font-family:"Source Serif 4",Georgia,serif;font-size:10.5px;color:#b5b5ae}
+.credit{font-family:"Source Serif 4",Georgia,serif;font-size:10.5px;color:#7d7d76}
 .more{border:1px solid var(--hair);border-radius:0;color:var(--accent);font-family:"Source Serif 4",Georgia,serif;font-size:13.5px}
 .empty{font-family:"Noto Naskh Arabic",serif;color:#3d4044}
 .hint{background:#fbfbf8;color:#6f7276;border-radius:0;border-inline-start:2px solid var(--accent)}
-.quiet{color:#a2a29c}
+.quiet{color:#6f7276}
 
 /* chrome, out of the reading column */
 .irrtile{background:transparent;border:0;border-top:1px solid var(--hair);border-radius:0;color:var(--accent);font-family:"Noto Naskh Arabic",serif;font-size:13.5px;padding:18px 0;margin:40px 0 0}
 .irrtile svg{display:none}
 .irrtile:active{background:transparent}
 .reportwrap{text-align:start;margin:18px 0 0}
-.reportbtn{border:0;border-bottom:1px dotted #b9b9b2;border-radius:0;background:transparent;color:#8b8b86;font-size:12.5px;padding:2px 0}
+.reportbtn{border:0;border-bottom:1px dotted #b9b9b2;border-radius:0;background:transparent;color:#6b6b66;font-size:12.5px;padding:2px 0}
 .reportlink{text-align:start}
-.reportlink a{color:#8b8b86;border-bottom:1px dotted #cfcfc8}
-.install{text-align:start;margin:34px 0 0;border-top:1px solid var(--hair);padding-top:24px}
-.install-h{font-family:"Source Serif 4",Georgia,serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#a2a29c;margin:0 0 14px}
+.reportlink a{color:#6b6b66;border-bottom:1px dotted #b6b6ae}
+.install{text-align:start;margin:34px 0 0;border-top:1px solid var(--hair);padding-top:20px}
+/* quiet install footer */
+.install{margin:30px 0 0;text-align:start}
+.install-h{display:none}
+.install-apk,.install-win{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:2px;font-size:12px;margin:0 8px 0 0}
+.apk-more{margin:8px 0 0;font-size:11px;color:#6f7276}
+.apk-more summary{cursor:pointer;list-style:none;border-bottom:1px dotted #dcdcd6;display:inline-block}
+.apk-more summary::-webkit-details-marker{display:none}
+.apk-more p{margin:6px 0 0;font-size:11.5px;line-height:1.75;color:#6f7276;text-align:start}
+
+.install-h{font-family:"Source Serif 4",Georgia,serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#6f7276;margin:0 0 14px}
 .install-apk{background:var(--accent);color:#fff;border-radius:2px;font-size:13.5px;padding:10px 16px}
 .apk-help{background:#fbfbf8;border:1px solid var(--hair);border-radius:0}
 .apk-help p{color:#6f7276;font-size:12.5px}
 .install-win{background:transparent;border:1px solid #dcdcd6;border-radius:2px;color:var(--accent);font-size:13px}
 .install-win:hover{background:#fbfbf8}
-.install-win-note,.install-win-zip{color:#a2a29c}
+.install-win-note,.install-win-zip{color:#6f7276}
 .channels{text-align:start;margin:36px 0 0}
-.channels-t{color:#a2a29c;font-size:11.5px}
+.channels-t{color:#6f7276;font-size:11.5px}
 .channels-row{justify-content:flex-start;gap:26px}
 .ch img{width:74px;height:74px;border-radius:2px;filter:grayscale(1);opacity:.9}
 .ch-name{color:#4a4d51;font-size:12px}
-.ch-handle{color:#a2a29c}
-.counters{text-align:start;color:#a2a29c}
+.ch-handle{color:#6f7276}
+.counters{text-align:start;color:#6f7276}
 .foot{border-top:1px solid var(--hair);margin-top:36px;padding-top:16px}
-.foot p{text-align:start;color:#a2a29c;font-size:11px}
+.foot p{text-align:start;color:#6f7276;font-size:11px}
 
 /* quiet update bar, if it ever shows */
 .upd{background:#fff;border:1px solid var(--hair);border-radius:2px;box-shadow:0 4px 18px rgba(0,0,0,.07)}
@@ -144,3 +153,12 @@ li.row:first-child{border-top:0}
 /* irregular-verbs tile moved out of the reading column */
 .irrfoot{order:7;border-top:1px solid var(--hair);margin:40px 0 0;padding-top:18px}
 .irrfoot .irrtile{border:0;margin:0;padding:0}
+
+/* header: word, pronunciation, speaker only. The senses carry the meanings. */
+.entry:has(.senses) > .line:has(> .key) > .key,
+.entry:has(.senses) > .line:has(> .key) > .val { display:none; }
+.entry:has(.senses) > .line:has(> .key) { gap:0; }
+li.row:has(.entry) .ar,
+li.row:has(.entry) .rowdef,
+li.row:has(.entry) .rowipa { display:none; }
+.ar { font-size:16px; }
