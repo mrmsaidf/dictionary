@@ -191,3 +191,8 @@ button{font:inherit}
 .replink{padding:6px 12px;font:inherit;font-size:12px;color:#0b4f8f;background:#fff;border:1px dashed #b9cde3;border-radius:999px;cursor:pointer}
 .replink:hover{border-color:#1a73c7;background:#f4f9ff}
 .replink.ok{color:#0b6b3a;border-color:#8fcfa8;background:#eefaf2;cursor:default}
+/* in-app update bar: shell only, in the flow so it covers nothing */
+.upbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:7px 34px 7px 12px;background:#fff7e3;border-bottom:1px solid #f0dfae;color:#5c4600;font-size:12.5px;line-height:1.5;position:relative}
+.upbar[hidden]{display:none}
+.upbar a{color:#0b4f8f;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.upbar button{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:22px;height:22px;padding:0;font:inherit;font-size:15px;line-height:1;color:#8a7333;background:transparent;border:0;cursor:pointer}
