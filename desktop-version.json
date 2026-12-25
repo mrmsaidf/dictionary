@@ -2,5 +2,11 @@
   "version": "2.0.0",
   "url": "https://mrmsaidf.github.io/dictionary/MrMohamedSaidDictionary-2.0.0.exe",
   "sha256": "8d8028c399017d7f5222cc9a97fcdcce1a44f61b2674ce224ffb8a6c658db5c0",
-  "notes": "Mr Mohamed Said Dictionary 2.0.0 — full desktop app, works offline"
+  "notes": "Mr Mohamed Said Dictionary 2.0.0",
+  "apk": {
+    "versionCode": 6,
+    "versionName": "1.5",
+    "url": "https://mrmsaidf.github.io/dictionary/dictionary-1.5.apk",
+    "sha256": "c072974d6b17cc6068ab8b7f725f2efa73278394dc621f612844ccb0697c3450"
+  }
 }
