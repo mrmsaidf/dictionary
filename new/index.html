@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>قاموس محمد سعيد الناطق</title>
+<title>قاموس مستر محمد سعيد</title>
 <meta name="description" content="قاموس محمد سعيد الناطق: نطق الكلمة، المعنى بالعربي، أمثلة، مرادف ومضاد، وملاحظة الاستخدام." />
 <meta name="theme-color" content="#1a73c7" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-<link rel="stylesheet" href="style.css?v=228" />
+<link rel="stylesheet" href="style.css?v=229" />
 <script>/* inside the app shell the download bits are pointless */
 (function () { try { if (/[?&]app=1(?:&|#|$)/.test(location.search)) { document.documentElement.className += " inapp"; } } catch (e) {} })();
 </script>
@@ -44,7 +44,7 @@
     <a class="pill apk" href="../dictionary.apk" download><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>تطبيق أندرويد</a>
     <a class="pill win" href="../dictionary-windows.zip" download><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M4 6h7v5H4zM13 6h7v5h-7zM4 13h7v5H4zM13 13h7v5h-7z"/></svg>نسخة ويندوز</a>
   </div>
-  <p class="winnote">لو التطبيق مش فاتح بعد التثبيت، نزّل <a href="https://go.microsoft.com/fwlink/p/?LinkId=2124703" target="_blank" rel="noopener">Microsoft Edge WebView2</a> مرة واحدة من هنا (٢ ميجا) وهيشتغل.</p>
+  <p class="winnote"><a href="https://go.microsoft.com/fwlink/p/?LinkId=2124703" target="_blank" rel="noopener">التطبيق مش فاتح؟ نزّل WebView2 (٢ ميجا)</a></p>
 
   <a class="irrlink" href="../irregular.html">الأفعال غير المنتظمة</a>
   <p class="reportlink"><a href="#" id="report">أبلغ عن كلمة غير موجودة</a></p>
@@ -55,11 +55,11 @@
 </footer>
 
 <div class="bottom">
-  <button id="back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <button id="bottom-speak" aria-label="اسمع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor" stroke="none"/><path d="M15.2 8.6a4.4 4.4 0 010 6.8M17.6 6.2a7.6 7.6 0 010 11.6"/></svg></button>
-  <button class="round" id="bottom-search" aria-label="ابحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg></button>
+  <button id="back" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><i class="blbl">رجوع</i></button>
+  <button id="bottom-speak" aria-label="اسمع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="currentColor" stroke="none"/><path d="M15.2 8.6a4.4 4.4 0 010 6.8M17.6 6.2a7.6 7.6 0 010 11.6"/></svg><i class="blbl">نطق</i></button>
+  <button class="round" id="bottom-search" aria-label="ابحث"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><i class="blbl">بحث</i></button>
   <button id="bottom-saved" aria-label="المحفوظة" hidden></button>
-  <button aria-label="أعلى الصفحة" id="bottom-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+  <button aria-label="أعلى الصفحة" id="bottom-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><i class="blbl">أعلى</i></button>
 </div>
 
 <script>
@@ -73,8 +73,8 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
-<script src="../data.js?v=228"></script>
-<script src="app.js?v=228"></script>
+<script src="../data.js?v=229"></script>
+<script src="app.js?v=229"></script>
 <script>
 document.getElementById('bottom-top').addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
 (function () {
