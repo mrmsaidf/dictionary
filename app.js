@@ -167,9 +167,10 @@
         return packFetch(man.files.index.path).then(function (idx) {
           var j = JSON.parse(idx);
           PACK.buckets = j.buckets || {};
-          PACK.words = String(j.words || '').split('\n').filter(Boolean).map(function (line) {
+          var ipaArr = String(j.ipas || '').split('\n');
+          PACK.words = String(j.words || '').split('\n').filter(Boolean).map(function (line, idx) {
             var k = line.indexOf('\t');
-            return { w: line.slice(0, k), ar: line.slice(k + 1) };
+            return { w: line.slice(0, k), ar: line.slice(k + 1), ipa: ipaArr[idx] || '' };
           });
           PACK.index = j;
           PACK.byWord = {};
@@ -194,7 +195,7 @@
   var DOM = { teaching: 'تعليم', translation: 'ترجمة', search: 'بحث', science: 'علم', business: 'أعمال', law: 'قانون', medicine: 'طب', tech: 'تقنية' };
   var SAVE_KEY = 'kgd-saved-words';
 
-  var state = { q: '', mode: 'all', tab: 'all', open: '', view: 'dict', speaking: '', hist: [] };
+  var state = { q: '', mode: 'all', tab: 'all', open: '', view: 'dict', speaking: '', hist: [], typed: '' };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -261,6 +262,81 @@
     return prev[lb] > cap ? cap + 1 : prev[lb];
   }
 
+  // Inflected forms a student meets in the books: they must land on the headword
+  // with a visible note, never a silent redirect.
+  var IRREG = {
+    went: 'go', gone: 'go', goes: 'go', going: 'go',
+    was: 'be', were: 'be', been: 'be', am: 'be', is: 'be', are: 'be',
+    had: 'have', has: 'have', having: 'have',
+    did: 'do', done: 'do', does: 'do',
+    said: 'say', made: 'make', took: 'take', taken: 'take',
+    came: 'come', saw: 'see', seen: 'see', knew: 'know', known: 'know',
+    got: 'get', gotten: 'get', gave: 'give', given: 'give',
+    found: 'find', thought: 'think', told: 'tell', became: 'become',
+    left: 'leave', felt: 'feel', brought: 'bring', began: 'begin', begun: 'begin',
+    kept: 'keep', held: 'hold', wrote: 'write', written: 'write',
+    stood: 'stand', heard: 'hear', let: 'let', meant: 'mean', met: 'meet',
+    ran: 'run', paid: 'pay', sat: 'sit', spoke: 'speak', spoken: 'speak',
+    lay: 'lie', led: 'lead', grew: 'grow', grown: 'grow', lost: 'lose',
+    fell: 'fall', fallen: 'fall', sent: 'send', built: 'build', understood: 'understand',
+    drew: 'draw', drawn: 'draw', broke: 'break', broken: 'break', spent: 'spend',
+    cut: 'cut', rose: 'rise', risen: 'rise', drove: 'drive', driven: 'drive',
+    bought: 'buy', wore: 'wear', worn: 'wear', chose: 'choose', chosen: 'choose',
+    ate: 'eat', eaten: 'eat', forgot: 'forget', forgotten: 'forget',
+    taught: 'teach', caught: 'catch', threw: 'throw', thrown: 'throw',
+    slept: 'sleep', flew: 'fly', flown: 'fly', won: 'win', sold: 'sell',
+    children: 'child', men: 'man', women: 'woman', people: 'person',
+    feet: 'foot', teeth: 'tooth', mice: 'mouse', geese: 'goose',
+    better: 'good', best: 'good', worse: 'bad', worst: 'bad',
+    more: 'much', most: 'much', less: 'little', least: 'little',
+    further: 'far', furthest: 'far', farther: 'far', farthest: 'far'
+  };
+  var INFLECT_KIND = {
+    went: 'past', gone: 'pp', children: 'plural', better: 'comparative', best: 'superlative'
+  };
+
+  // Try the usual English endings when the word is not in the dictionary itself.
+  function inflectOf(q) {
+    var w = norm(q);
+    if (!w || w.indexOf(' ') !== -1) return null;
+    if (IRREG[w]) return { head: IRREG[w] };
+    var tries = [];
+    if (/ies$/.test(w)) tries.push(w.slice(0, -3) + 'y');
+    if (/es$/.test(w)) tries.push(w.slice(0, -2));
+    if (/s$/.test(w) && !/ss$/.test(w)) tries.push(w.slice(0, -1));
+    if (/ied$/.test(w)) tries.push(w.slice(0, -3) + 'y');
+    if (/ed$/.test(w)) { tries.push(w.slice(0, -2)); tries.push(w.slice(0, -1)); }
+    if (/ing$/.test(w)) { tries.push(w.slice(0, -3)); tries.push(w.slice(0, -3) + 'e'); }
+    if (/er$/.test(w)) { tries.push(w.slice(0, -2)); tries.push(w.slice(0, -1)); }
+    if (/est$/.test(w)) { tries.push(w.slice(0, -3)); tries.push(w.slice(0, -2)); }
+    var base = w.replace(/(.)\1$/, '$1');
+    if (base !== w) { tries.push(base); tries.push(base + 'e'); }
+    for (var i = 0; i < tries.length; i += 1) {
+      var t = tries[i];
+      if (t.length < 2 || t === w) continue;
+      if (hasWord(t)) return { head: t };
+    }
+    return null;
+  }
+  function hasWord(w) {
+    if (PACK.byWord && PACK.byWord[w]) return true;
+    for (var i = 0; i < PACK.words.length; i += 1) { if (PACK.words[i].w === w) return true; }
+    return !!(BY && BY[w]);
+  }
+  function inflectNoteFor(q, target) {
+    var t = norm(q);
+    if (!t || !target) return '';
+    var hit = inflectOf(t);
+    if (!hit || norm(target) !== hit.head) return '';
+    var head = hit.head, kind = INFLECT_KIND[t] || '';
+    var label = kind === 'plural' ? 'جمع «' + head + '»'
+      : kind === 'past' ? 'ماضي «' + head + '»'
+      : kind === 'pp' ? 'اسم المفعول من «' + head + '»'
+      : kind === 'comparative' || kind === 'superlative' ? 'صيغة تفضيل من «' + head + '»'
+      : 'صيغة مشتقة من «' + head + '»';
+    return '<p class="inflnote">«' + esc(String(q).trim()) + '» ' + label + '</p>';
+  }
+
   function packResults() {
     var q = state.q.trim();
     if (!q) return [];
@@ -275,7 +351,15 @@
         if (a === ar) score = 95;
         else if (a.indexOf(ar) !== -1) score = 55;
       }
-      if (score) out.push({ e: { w: it.w, ar: it.ar }, s: score });
+      if (score) out.push({ e: { w: it.w, ar: it.ar, ipa: it.ipa }, s: score });
+    }
+    if (!out.length || norm(out[0].e.w) !== en) {
+      var inf = inflectOf(en);
+      if (inf && hasWord(inf.head)) {
+        for (var m = 0; m < PACK.words.length; m += 1) {
+          if (PACK.words[m].w === inf.head) { out.unshift({ e: { w: inf.head, ar: PACK.words[m].ar }, s: 99 }); break; }
+        }
+      }
     }
     out.sort(function (x, y) { return y.s - x.s || (x.e.w < y.e.w ? -1 : 1); });
     return out.map(function (o) { return o.e; });
@@ -316,6 +400,16 @@
       }
       near.sort(function (x, y) { return x.d - y.d || (x.e.w < y.e.w ? -1 : 1); });
       for (var k = 0; k < near.length && out.length < 12; k += 1) out.push(near[k]);
+    }
+    if (!out.length && en.length > 2) {
+      var cap = en.length > 6 ? 2 : 1;
+      for (var t2 = 0; t2 < PACK.words.length; t2 += 1) {
+        var cw = norm(PACK.words[t2].w);
+        if (Math.abs(cw.length - en.length) > 2) continue;
+        if (cw.charAt(0) !== en.charAt(0)) continue;
+        var d2 = editDist(en, cw, cap);
+        if (d2 > 0 && d2 <= cap) out.push({ e: { w: PACK.words[t2].w, ar: PACK.words[t2].ar }, s: 40 - d2 * 10 });
+      }
     }
     out.sort(function (x, y) { return y.s - x.s || (x.e.w < y.e.w ? -1 : 1); });
     return out.map(function (o) { return o.e; });
@@ -714,7 +808,7 @@
         if (tabs) tabs.hidden = false;
         host.innerHTML = '<div class="card"><p class="dictname">Mr Mohamed Said Dictionary<span>قاموس محمد سعيد الناطق</span></p>' +
           '<div class="entrywrap"><aside class="rail">' + railHTML(e) + '</aside>' +
-          '<div class="entrymain">' + entryHTML(e) + '</div></div></div>';
+          '<div class="entrymain">' + inflectNoteFor(state.typed, state.open) + entryHTML(e) + '</div></div></div>';
         return;
       }
     }
@@ -737,9 +831,11 @@
       var anyPrefix = false;
       for (var pi = 0; pi < rows.length; pi += 1) { if (norm(rows[pi].w).indexOf(typedNorm) === 0) { anyPrefix = true; break; } }
       var showNear = !exactHit && !anyPrefix;
+      html += inflectNoteFor(state.q, rows[0] && rows[0].w);
       if (showNear) html += '<p class="nearlbl">أقرب الكلمات</p>';
       rows.slice(0, 60).forEach(function (e) {
-        html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span></div>';
+        html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span>' +
+          (e.ipa ? '<span class="d" dir="ltr">' + esc(e.ipa) + '</span>' : '') + '</div>';
       });
       if (showNear) html += '<p class="reportinline"><button type="button" class="replink" data-report="' + esc(state.q.trim()) + '">أبلغ عن كلمة غير موجودة</button></p>';
 
@@ -766,9 +862,10 @@
     else window.alert('شكرًا، وصلت الكلمة.');
   }
 
-  function openWord(w) {
+  function openWord(w, typedForm) {
     var next = String(w || '').trim();
     if (!next) return;
+    state.typed = String(typedForm || '').trim();
     if (state.open && state.open !== next) state.hist.push(state.open);
     state.view = 'dict';
     state.open = next;
@@ -797,10 +894,13 @@
       for (var i = 0; i < rr.length; i += 1) {
         if (norm(rr[i].w) === norm(typed)) { openWord(rr[i].w); return; }
       }
+      var inf = inflectOf(typed);
+      if (inf && hasWord(inf.head)) { openWord(inf.head, typed); return; }
       render();
     });
     document.getElementById('q').addEventListener('input', function (ev) {
       state.view = 'dict';
+      state.typed = '';
       state.q = ev.target.value;
       state.open = '';
       state.hist = [];
