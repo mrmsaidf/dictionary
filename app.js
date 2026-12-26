@@ -580,8 +580,10 @@
     if (tabs) tabs.hidden = true;
 
     var aboutEl = document.getElementById('about');
+    var footEl = document.querySelector('.foot');
     var onAbout = state.view === 'about';
     if (aboutEl) aboutEl.hidden = !onAbout;
+    if (footEl) footEl.hidden = onAbout;
     host.hidden = onAbout;
     if (onAbout) {
       title.textContent = 'عن القاموس';
