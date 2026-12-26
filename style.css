@@ -233,3 +233,7 @@ button{font:inherit}
 .aboutlead{margin:0 0 14px;font-size:12.5px;line-height:1.9;color:#4a5560;text-align:center}
 .qrlabel{margin:16px 0 8px;font-size:12px;color:var(--grey);text-align:center}
 .aboutcredit{margin-top:16px;text-align:center}
+
+.about .card{max-width:460px;margin:0 auto;padding:20px 18px 24px}
+.about .reportlink{text-align:center}
+.about .irrcard{max-width:340px}
