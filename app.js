@@ -3,7 +3,7 @@
   'use strict';
   var DATA = window.KGD_DATA || [];
   var BUNDLED = './data.js?v=' + (((document.querySelector && document.querySelector('meta[name=kgd-build]')) || {}).content || '');
-  var bundledLoading = false, warmedFull = false;
+  var bundledLoading = false, warmedFull = false, PACK_READY = false;
 
   // The full array is no longer a script tag on the page: the pack serves the
   // dictionary and the bundled file is only pulled in when the pack cannot.
@@ -13,7 +13,7 @@
     bundledLoading = true;
     var s = document.createElement('script');
     s.src = BUNDLED;
-    s.onload = function () { bundledLoading = false; DATA = window.KGD_DATA || []; if (done) done(); render(); };
+    s.onload = function () { bundledLoading = false; PACK_READY = true; DATA = window.KGD_DATA || []; if (done) done(); render(); };
     s.onerror = function () { bundledLoading = false; if (done) done(); };
     document.head.appendChild(s);
   }
@@ -145,7 +145,10 @@
   function initPack() {
     PACK.base = packBase();
     var held = activePack();
-    fetchText(PACK.base + 'pack/manifest.json?x=' + Date.now()).then(function (t) {
+    var attempt = 0;
+    function tryPack() {
+      attempt += 1;
+      fetchText(PACK.base + 'pack/manifest.json?x=' + Date.now()).then(function (t) {
       var man = JSON.parse(t);
       if (!man || man.format !== 'kgdict-pack/1' || !man.files || !man.files.index) return null;
       PACK.version = man.packVersion || '';
@@ -162,11 +165,19 @@
           PACK.byWord = {};
           PACK.words.forEach(function (x) { PACK.byWord[x.w] = x; });
           WOD_POOL = null;
+          PACK_READY = true;
           render();
           if (held !== PACK.version) { setActivePack(PACK.version); prunePacks(PACK.version); }
         });
       });
-    }).catch(function () { loadBundled(null); });
+      }).catch(function () {
+        // a slow or dropped first request must not send the student into a
+        // several-megabyte download: retry the small index first
+        if (attempt < 3) setTimeout(tryPack, 900 * attempt);
+        else loadBundled(null);
+      });
+    }
+    tryPack();
   }
 
   var POS = { n: 'noun', v: 'verb', adj: 'adjective', adv: 'adverb', prep: 'preposition', conj: 'conjunction', pron: 'pronoun', phr: 'phrase' };
@@ -629,6 +640,12 @@
         return;
       }
       if (!e && PACK.version) { ensureShardFor(state.open); }
+      if (!e && !PACK_READY) {
+        title.textContent = state.open;
+        if (tabs) tabs.hidden = true;
+        host.innerHTML = '<div class="card"><p class="empty">لحظة…</p></div>';
+        return;
+      }
       if (!e) {
         title.textContent = state.open;
         if (tabs) tabs.hidden = true;
