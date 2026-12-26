@@ -630,28 +630,46 @@
       if (e.ant && e.ant.length) out += '<details class="block fold" id="b-ant"' + openattr + '><summary>Antonyms</summary><div class="kv"><span class="en">' + e.ant.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></details>';
     }
     if (tab === 'all' || tab === 'examples') {
+      // A sentence already printed under a sense is not printed again here: every
+      // example appears once per screen, and the block goes when nothing is left.
+      var shown = {};
+      if (tab !== 'examples') {
+        if (e.sen && e.sen.length) e.sen.forEach(function (sn) { if (sn.ex) shown[exKey(sn.ex)] = 1; });
+        else if (e.ex && e.ex[0]) shown[exKey(e.ex[0])] = 1;
+      }
+      var left = [];
       if (e.sen && e.sen.length) {
-        var pairs = e.sen.filter(function (sn) { return sn.ex; });
-        if (pairs.length) {
-          out += '<div class="block"><h3>Examples</h3>';
-          pairs.forEach(function (sn) {
-            out += '<div class="kv exline"><span class="ex">' + tapWords(sn.ex, e.w) + '</span>';
-            if (sn.exAr) out += '<span class="arl">' + esc(sn.exAr) + '</span>';
-            out += '</div>';
-          });
-          out += '</div>';
-        }
+        e.sen.forEach(function (sn) {
+          if (!sn.ex) return;
+          var k = exKey(sn.ex);
+          if (shown[k]) return;
+          shown[k] = 1;
+          left.push({ ex: sn.ex, exAr: sn.exAr });
+        });
       } else {
-        var ex = e.ex || [];
-        if (ex.length) {
-          out += '<div class="block"><h3>Examples</h3>';
-          ex.forEach(function (s) { out += '<div class="kv exline"><span class="ex">' + tapWords(s, e.w) + '</span></div>'; });
+        (e.ex || []).forEach(function (s) {
+          var k = exKey(s);
+          if (shown[k]) return;
+          shown[k] = 1;
+          left.push({ ex: s });
+        });
+      }
+      if (left.length) {
+        out += '<div class="block"><h3>Examples</h3>';
+        left.forEach(function (sn) {
+          out += '<div class="kv exline"><span class="ex">' + tapWords(sn.ex, e.w) + '</span>';
+          if (sn.exAr) out += '<span class="arl">' + esc(sn.exAr) + '</span>';
           out += '</div>';
-        }
+        });
+        out += '</div>';
       }
     }
     out += '<p class="credit">المصادر: ويكشنري (CC BY-SA) · Tatoeba (CC BY)</p>';
     return out;
+  }
+
+  function exKey(s) {
+    return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
   }
 
   function iconSpeaker() {
