@@ -125,7 +125,15 @@
       JSON.parse(t).forEach(function (x) { PACK.entries[x.w] = x; });
       PACK.shards[b] = true;
       render();
-    }).catch(function () { PACK.shards[b] = false; loadBundled(function () { render(); }); });
+    }).catch(function () {
+      // one quiet retry, then leave it: pulling the whole array here would cost
+      // the student several megabytes on mobile data for a single word
+      packFetch(rel).then(function (t) {
+        JSON.parse(t).forEach(function (x) { PACK.entries[x.w] = x; });
+        PACK.shards[b] = true;
+        render();
+      }).catch(function () { PACK.shards[b] = false; render(); });
+    });
   }
   function findEntry(w) {
     if (PACK.entries[w]) return PACK.entries[w];
@@ -605,6 +613,12 @@
     if (state.open) {
       var e = findEntry(state.open);
       if (!e && PACK.version) { ensureShardFor(state.open); }
+      if (!e && PACK.shards[bucketOf(state.open)] === 'loading') {
+        title.textContent = state.open;
+        if (tabs) tabs.hidden = true;
+        host.innerHTML = '<div class="card"><p class="empty">لحظة…</p></div>';
+        return;
+      }
       if (!e) {
         title.textContent = state.open;
         if (tabs) tabs.hidden = true;
