@@ -56,9 +56,19 @@
     try { window.localStorage.setItem(PACK_KEY, v); } catch (e) {}
   }
   function fetchText(url) {
-    return fetch(url, { cache: 'no-store' }).then(function (r) {
+    // a request that never settles would leave the page waiting forever
+    var ctl = null;
+    try { ctl = new AbortController(); } catch (e) {}
+    var opts = { cache: 'no-store' };
+    if (ctl) opts.signal = ctl.signal;
+    var timer = ctl ? setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 9000) : null;
+    return fetch(url, opts).then(function (r) {
+      if (timer) clearTimeout(timer);
       if (!r.ok) throw new Error('http ' + r.status);
       return r.text();
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
     });
   }
   function sha256Hex(text) {
