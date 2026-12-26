@@ -234,6 +234,25 @@ button{font:inherit}
 .qrlabel{margin:16px 0 8px;font-size:12px;color:var(--grey);text-align:center}
 .aboutcredit{margin-top:16px;text-align:center}
 
-.about .card{max-width:460px;margin:0 auto;padding:20px 18px 24px}
+.about .card{max-width:520px;margin:0 auto;padding:20px 18px 24px}
 .about .reportlink{text-align:center}
-.about .irrcard{max-width:340px}
+.about .irrcard{max-width:340px;margin-inline:auto}
+.aboutcols{display:block}
+.aboutcol{margin-top:14px}
+@media (min-width:900px){
+  .about .card{max-width:none;padding:26px 28px 30px}
+  .aboutcols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:30px;align-items:start}
+  .aboutcol{margin-top:10px}
+  .about .qrs{gap:30px}
+}
+/* folded synonyms and antonyms: closed by default, one tap opens them */
+.fold{padding:0;border:1px solid var(--line);border-radius:10px;background:#fff}
+.fold summary{cursor:pointer;list-style:none;padding:11px 14px;font-family:"Source Serif 4",Georgia,serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#0b4f8f}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::after{content:"+";float:inline-end;color:var(--grey);font-size:15px;line-height:1}
+.fold[open] summary::after{content:"–"}
+.fold[open] summary{border-bottom:1px solid var(--line)}
+.fold .kv{padding:10px 14px 12px}
+.sense .armean{margin:0 0 3px}
+.sense .armean b{font-size:20px}
+.sense .gloss{margin:0 0 8px;color:#4a5560}

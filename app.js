@@ -375,16 +375,16 @@
       e.sen.forEach(function (s, idx) {
         out += '<div class="sense">';
         out += '<div class="snum">' + (idx + 1) + '</div>';
-        out += '<div class="gloss">(' + tapWords(s.def, e.w) + ')</div>';
         out += '<div class="armean"><b>' + esc(s.ar) + '</b><span class="pos">' + esc(POS[s.p] || s.p || '') + '</span></div>';
+        out += '<div class="gloss">(' + tapWords(s.def, e.w) + ')</div>';
         if (s.ex) out += '<div class="exrow"><span class="ex">' + tapWords(s.ex, e.w) + '</span><span class="exar">' + esc(s.exAr || '') + '</span></div>';
         out += '<button type="button" class="copybtn" data-copy="' + esc(copyText(e.w, s.ar, s.ex, s.exAr)) + '">انسخ المعنى</button>';
         out += '</div>';
       });
     } else {
       out += '<div class="sense"><div class="snum">1</div>';
-      out += '<div class="gloss">(' + tapWords(e.def, e.w) + ')</div>';
       out += '<div class="armean"><b>' + esc(e.ar) + '</b><span class="pos">' + esc(POS[e.p] || e.p || '') + '</span></div>';
+      out += '<div class="gloss">(' + tapWords(e.def, e.w) + ')</div>';
       if (e.ex && e.ex[0]) out += '<div class="exrow"><span class="ex">' + tapWords(e.ex[0], e.w) + '</span></div>';
       out += '</div>';
     }
@@ -446,8 +446,8 @@
       if (e.der && e.der.length) out += '<div class="block"><h3>Derived</h3><div class="kv"><span class="en">' + e.der.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
     }
     if (tab === 'all' || tab === 'synonyms') {
-      if (e.syn && e.syn.length) out += '<div class="block" id="b-syn"><h3>Synonyms</h3><div class="kv"><span class="en">' + e.syn.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
-      if (e.ant && e.ant.length) out += '<div class="block" id="b-ant"><h3>Antonyms</h3><div class="kv"><span class="en">' + e.ant.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
+      if (e.syn && e.syn.length) out += '<details class="block fold" id="b-syn"><summary>Synonyms</summary><div class="kv"><span class="en">' + e.syn.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></details>';
+      if (e.ant && e.ant.length) out += '<details class="block fold" id="b-ant"><summary>Antonyms</summary><div class="kv"><span class="en">' + e.ant.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></details>';
     }
     if (tab === 'all' || tab === 'examples') {
       if (e.sen && e.sen.length) {
@@ -643,7 +643,7 @@
       var showNear = !exactHit && !anyPrefix;
       if (showNear) html += '<p class="nearlbl">أقرب الكلمات</p>';
       rows.slice(0, 60).forEach(function (e) {
-        html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span><span class="d">' + esc(e.ipa || '') + '</span></div>';
+        html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span></div>';
       });
       if (showNear) html += '<p class="reportinline"><button type="button" class="replink" data-report="' + esc(state.q.trim()) + '">أبلغ عن كلمة غير موجودة</button></p>';
 
@@ -687,6 +687,10 @@
     var deep = '';
     try { deep = new URLSearchParams(window.location.search).get('w') || ''; } catch (e) {}
     if (deep) { state.q = deep; document.getElementById('q').value = deep; state.open = deep; }
+    try {
+      var qEl = document.getElementById('q');
+      if (qEl && !state.open && !state.q) { try { qEl.focus({ preventScroll: true }); } catch (e2) { qEl.focus(); } }
+    } catch (e) {}
     document.getElementById('q').addEventListener('keydown', function (ev) {
       if (ev.key !== 'Enter') return;
       ev.preventDefault();
@@ -714,7 +718,7 @@
       var jp = ev.target.closest ? ev.target.closest('[data-jump]') : null;
       if (jp) {
         var target = document.getElementById(jp.getAttribute('data-jump'));
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (target) { if (target.tagName === 'DETAILS') target.open = true; target.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
         return;
       }
       var rp = ev.target.closest ? ev.target.closest('[data-report]') : null;

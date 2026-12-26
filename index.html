@@ -20,13 +20,13 @@
 <link rel="manifest" href="manifest.webmanifest" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <link rel="icon" href="icon-192.png" />
-<meta name="kgd-build" content="273" />
+<meta name="kgd-build" content="274" />
 
 <meta name="theme-color" content="#1a73c7" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Noto+Naskh+Arabic:wght@400;600;700&display=swap" />
-<link rel="stylesheet" href="style.css?v=273" />
+<link rel="stylesheet" href="style.css?v=274" />
 <script>/* inside the app shell the download bits are pointless */
 (function () { try { if (/[?&]app=1(?:&|#|$)/.test(location.search)) { document.documentElement.className += " inapp"; } } catch (e) {} })();
 </script>
@@ -65,24 +65,28 @@
   <div class="card">
     <h2 class="abouttitle">عن القاموس</h2>
     <p class="aboutlead">قاموس ناطق للكلمات الإنجليزية بالعربي، فيه المعنى والأمثلة والمرادفات والأضداد.</p>
-
-    <div class="pills">
-      <a class="pill apk" href="./dictionary.apk" download><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>تطبيق أندرويد</a>
-      <a class="pill win" href="./dictionary-windows.zip" download><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M4 6h7v5H4zM13 6h7v5h-7zM4 13h7v5H4zM13 13h7v5h-7z"/></svg>نسخة ويندوز</a>
+    <div class="aboutcols">
+      <div class="aboutcol">
+        <div class="pills">
+          <a class="pill apk" href="./dictionary.apk" download><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 19h14"/></svg>تطبيق أندرويد</a>
+          <a class="pill win" href="./dictionary-windows.zip" download><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M4 6h7v5H4zM13 6h7v5h-7zM4 13h7v5H4zM13 13h7v5h-7z"/></svg>نسخة ويندوز</a>
+        </div>
+        <p class="winnote"><a href="https://go.microsoft.com/fwlink/p/?LinkId=2124703" target="_blank" rel="noopener">لمستخدمي ويندوز: لو التطبيق مش فاتح نزّل WebView2 (٢ ميجا)</a></p>
+      </div>
+      <div class="aboutcol">
+        <a class="irrcard" href="./irregular.html"><span class="irrtitle">الأفعال غير المنتظمة</span><span class="irrsub">جدول التصريفات كامل</span></a>
+        <p class="reportlink"><a href="#" id="report">أبلغ عن كلمة غير موجودة</a></p>
+        <p class="upcheck"><button type="button" id="upcheck">افحص للتحديث</button><span id="upcheck-msg"></span></p>
+      </div>
+      <div class="aboutcol">
+        <p class="qrlabel">قنواتي على يوتيوب</p>
+        <div class="qrs">
+          <a class="qr" href="https://www.youtube.com/@MrMohamed88" target="_blank" rel="noopener"><img src="./qr-kids.png" alt="قناة الصغار" width="82" height="82" loading="lazy" /><span>قناة الصغار</span></a>
+          <a class="qr" href="https://www.youtube.com/@MrMohamedSaidEdu" target="_blank" rel="noopener"><img src="./qr-big.png" alt="قناة الكبار" width="82" height="82" loading="lazy" /><span>قناة الكبار</span></a>
+        </div>
+        <p class="credit aboutcredit">المصادر: ويكشنري (CC BY-SA) · Tatoeba (CC BY)</p>
+      </div>
     </div>
-    <p class="winnote"><a href="https://go.microsoft.com/fwlink/p/?LinkId=2124703" target="_blank" rel="noopener">لمستخدمي ويندوز: لو التطبيق مش فاتح نزّل WebView2 (٢ ميجا)</a></p>
-
-    <a class="irrcard" href="./irregular.html"><span class="irrtitle">الأفعال غير المنتظمة</span><span class="irrsub">جدول التصريفات كامل</span></a>
-
-    <p class="reportlink"><a href="#" id="report">أبلغ عن كلمة غير موجودة</a></p>
-    <p class="upcheck"><button type="button" id="upcheck">افحص للتحديث</button><span id="upcheck-msg"></span></p>
-
-    <p class="qrlabel">قنواتي على يوتيوب</p>
-    <div class="qrs">
-      <a class="qr" href="https://www.youtube.com/@MrMohamed88" target="_blank" rel="noopener"><img src="./qr-kids.png" alt="قناة الصغار" width="82" height="82" loading="lazy" /><span>قناة الصغار</span></a>
-      <a class="qr" href="https://www.youtube.com/@MrMohamedSaidEdu" target="_blank" rel="noopener"><img src="./qr-big.png" alt="قناة الكبار" width="82" height="82" loading="lazy" /><span>قناة الكبار</span></a>
-    </div>
-    <p class="credit aboutcredit">المصادر: ويكشنري (CC BY-SA) · Tatoeba (CC BY)</p>
   </div>
 </section>
 
@@ -97,13 +101,13 @@
    claims the open page and drops every older cache. */
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js?v=273', { scope: './' }).then(function (reg) {
+    navigator.serviceWorker.register('sw.js?v=274', { scope: './' }).then(function (reg) {
       try { reg.update(); } catch (e) {}
     }).catch(function () {});
   });
 }
 </script>
-<script src="app.js?v=273"></script>
+<script src="app.js?v=274"></script>
 <script>
 
 (function () {
