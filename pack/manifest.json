@@ -1,18 +1,18 @@
 {
   "format": "kgdict-pack/1",
-  "packVersion": "2026.12.26.18",
+  "packVersion": "2026.12.27.1",
   "minShell": "2.2.0",
   "minWeb": 267,
-  "generated": "2026-12-26T21:47:40.559Z",
+  "generated": "2026-12-26T22:47:49.820Z",
   "counts": {
-    "entries": 13088,
+    "entries": 13108,
     "shards": 25
   },
   "files": {
     "index": {
       "path": "pack/index.json",
-      "bytes": 541645,
-      "sha256": "ce659f0fbb27cb08ff213076c0262cf8f73a6b8fe5b17ed635dbb9522545df8d"
+      "bytes": 542635,
+      "sha256": "9851336eaa69035e2aa6c723327f45c83d218314c28a4bfcf7be3ea16a5fb0a4"
     },
     "shards": [
       {
@@ -143,24 +143,24 @@
       },
       {
         "id": "s",
-        "entries": 1523,
+        "entries": 1526,
         "path": "pack/s/s.json",
-        "bytes": 880612,
-        "sha256": "5d295cb03ac7d4fd61261141fcba46051d3c5ddb05f19809f3bfcccb564ecf2f"
+        "bytes": 881687,
+        "sha256": "f67411b99b4a13eaec13a4fde4fbc3e8a064145a344449a0f416ad37e93d3183"
       },
       {
         "id": "t",
-        "entries": 664,
+        "entries": 668,
         "path": "pack/s/t.json",
-        "bytes": 368812,
-        "sha256": "9e34c0f3abb80cdb67edd71643e554ccf4827e86779d628a193891edf49cadfe"
+        "bytes": 370230,
+        "sha256": "8c7999557d8c3bd6efaaea280efd75e59f481865d92a60f1b9a43d112ac4639b"
       },
       {
         "id": "u",
-        "entries": 259,
+        "entries": 270,
         "path": "pack/s/u.json",
-        "bytes": 137738,
-        "sha256": "7fcb399bbaf116b837b4930df1e55d1bd30dd7da730e6298faae0bcf195c699e"
+        "bytes": 141638,
+        "sha256": "75ccba8d1012824e571a47047e5dc4e285edd2ded176ad976ad6442e80330128"
       },
       {
         "id": "v",
@@ -171,10 +171,10 @@
       },
       {
         "id": "w",
-        "entries": 350,
+        "entries": 352,
         "path": "pack/s/w.json",
-        "bytes": 204018,
-        "sha256": "ce551480545889cf9171e9b7b82b5f5b612df5e2f4210a7e3a3cbdcd3546818d"
+        "bytes": 204732,
+        "sha256": "99dc0b95db25d98ffcf8d0c7bfb10197f8004caf770761bf4118b8e33e66b41a"
       },
       {
         "id": "y",
