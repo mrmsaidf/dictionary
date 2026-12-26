@@ -115,9 +115,11 @@
       });
     }).catch(function () {});
   }
-  function ensureShardFor(w) {
+  var shardTries = {};
+  function ensureShardFor(w, force) {
     var b = bucketOf(w);
-    if (PACK.shards[b]) return;
+    if (PACK.shards[b] === true) return;
+    if (PACK.shards[b] === 'loading' && !force) return;
     var rel = PACK.buckets[b];
     if (!rel) return;
     PACK.shards[b] = 'loading';
@@ -612,13 +614,21 @@
 
     if (state.open) {
       var e = findEntry(state.open);
-      if (!e && PACK.version) { ensureShardFor(state.open); }
-      if (!e && PACK.shards[bucketOf(state.open)] === 'loading') {
+      // the index is the proof the word exists: while it is on its way, never
+      // tell the student the word is missing
+      var known = !!(PACK.byWord && PACK.byWord[state.open]);
+      if (!e && PACK.version && known && (shardTries[state.open] || 0) < 3) {
+        var tries = shardTries[state.open] || 0;
+        shardTries[state.open] = tries + 1;
+        (function (w, n) {
+          setTimeout(function () { ensureShardFor(w, true); }, 600 * (n + 1));
+        }(state.open, tries));
         title.textContent = state.open;
         if (tabs) tabs.hidden = true;
         host.innerHTML = '<div class="card"><p class="empty">لحظة…</p></div>';
         return;
       }
+      if (!e && PACK.version) { ensureShardFor(state.open); }
       if (!e) {
         title.textContent = state.open;
         if (tabs) tabs.hidden = true;
