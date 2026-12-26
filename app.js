@@ -586,6 +586,11 @@
 
   function entryHTML(e) {
     var tab = state.tab;
+    // On a wide screen the rail carries the headword, the transcription and the jump
+    // controls, so the folds in the card show their content rather than their own control.
+    var wide = false;
+    try { wide = window.matchMedia('(min-width:900px)').matches; } catch (err) {}
+    var openattr = wide ? ' open' : '';
     var out = '<div class="pronrow"><span class="ipa">' + esc(e.ipa || '') + '</span><span class="speakers">';
     out += '<button class="spk" data-speak="' + esc(e.w) + '" data-accent="us"><i>US</i>' + iconSpeaker() + '</button>';
     out += '<button class="spk" data-speak="' + esc(e.w) + '" data-accent="uk"><i>UK</i>' + iconSpeaker() + '</button>';
@@ -621,8 +626,8 @@
       if (e.der && e.der.length) out += '<div class="block"><h3>Derived</h3><div class="kv"><span class="en">' + e.der.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></div>';
     }
     if (tab === 'all' || tab === 'synonyms') {
-      if (e.syn && e.syn.length) out += '<details class="block fold" id="b-syn"><summary>Synonyms</summary><div class="kv"><span class="en">' + e.syn.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></details>';
-      if (e.ant && e.ant.length) out += '<details class="block fold" id="b-ant"><summary>Antonyms</summary><div class="kv"><span class="en">' + e.ant.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></details>';
+      if (e.syn && e.syn.length) out += '<details class="block fold" id="b-syn"' + openattr + '><summary>Synonyms</summary><div class="kv"><span class="en">' + e.syn.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></details>';
+      if (e.ant && e.ant.length) out += '<details class="block fold" id="b-ant"' + openattr + '><summary>Antonyms</summary><div class="kv"><span class="en">' + e.ant.map(function (d) { return tapChip(d, e.w); }).join('<span class="sep">, </span>') + '</span></div></details>';
     }
     if (tab === 'all' || tab === 'examples') {
       if (e.sen && e.sen.length) {
@@ -875,7 +880,7 @@
         title.textContent = e.w;
         warmFullData();
         if (tabs) tabs.hidden = false;
-        host.innerHTML = '<div class="card"><p class="dictname">Mr Mohamed Said Dictionary<span>قاموس محمد سعيد الناطق</span></p>' +
+        host.innerHTML = '<div class="card">' +
           '<div class="entrywrap"><aside class="rail">' + railHTML(e) + '</aside>' +
           '<div class="entrymain">' + variantNoteFor(state.typed, state.open) + inflectNoteFor(state.typed, state.open) + entryHTML(e) + '</div></div></div>';
         return;
