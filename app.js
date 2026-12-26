@@ -152,6 +152,20 @@
     for (var i = 0; i < DATA.length; i += 1) { if (DATA[i].w === w) return DATA[i]; }
     return null;
   }
+  function shellVersion() {
+    try { return new URLSearchParams(location.search).get('v') || ''; } catch (e) { return ''; }
+  }
+  function verCmp(a, b) {
+    var pa = String(a).split('.'), pb = String(b).split('.');
+    for (var i = 0; i < 3; i += 1) {
+      var x = parseInt(pa[i] || 0, 10), y = parseInt(pb[i] || 0, 10);
+      if (x !== y) return x < y ? -1 : 1;
+    }
+    return 0;
+  }
+  function packCapable() {
+    try { return !!(window.caches && navigator.serviceWorker); } catch (e) { return false; }
+  }
   function initPack() {
     PACK.base = packBase();
     var held = activePack();
@@ -161,6 +175,11 @@
       fetchText(PACK.base + 'pack/manifest.json?x=' + Date.now()).then(function (t) {
       var man = JSON.parse(t);
       if (!man || man.format !== 'kgdict-pack/1' || !man.files || !man.files.index) return null;
+      // An older shell cannot store a pack, so give it the old single-file page
+      // instead of a page that would be blank the moment it goes offline.
+      if (!packCapable()) { loadBundled(null); return null; }
+      var sv = shellVersion();
+      if (sv && man.minShell && verCmp(sv, man.minShell) < 0) { loadBundled(null); return null; }
       PACK.version = man.packVersion || '';
       var work = held === PACK.version ? Promise.resolve() : downloadPack(man);
       return work.then(function () {
