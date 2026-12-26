@@ -261,3 +261,10 @@ button{font:inherit}
 .toplbl{margin:14px 0 7px;font-size:11.5px;color:var(--grey)}
 .toprow{display:flex;flex-wrap:wrap;gap:7px}
 .toprow .tapchip{font-family:"Source Serif 4",Georgia,serif;font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#0b4f8f;cursor:pointer}
+
+/* keep the footer at the foot of a short page instead of leaving a dead band */
+html,body{min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh}
+main.sheet{flex:1 0 auto}
+.foot{margin-top:auto;padding-bottom:86px}
+@media (min-width:900px){.foot{padding-bottom:70px}}
