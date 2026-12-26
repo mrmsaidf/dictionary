@@ -808,15 +808,23 @@
       // the index is the proof the word exists: while it is on its way, never
       // tell the student the word is missing
       var known = !!(PACK.byWord && PACK.byWord[state.open]);
-      if (!e && PACK.version && known && (shardTries[state.open] || 0) < 3) {
-        var tries = shardTries[state.open] || 0;
-        shardTries[state.open] = tries + 1;
-        (function (w, n) {
-          setTimeout(function () { ensureShardFor(w, true); }, 600 * (n + 1));
-        }(state.open, tries));
+      var waited = Date.now() - (state.openAt || 0);
+      if (!e && PACK.version && known) {
+        ensureShardFor(state.open);
+        if (waited < 5000) {
+          title.textContent = state.open;
+          if (tabs) tabs.hidden = true;
+          host.innerHTML = '<div class="card"><p class="empty">لحظة…</p></div>';
+          setTimeout(function () { if (state.open) render(); }, 700);
+          return;
+        }
+        // five seconds is as long as anyone waits: show what the index knows
+        var iw = PACK.byWord[state.open];
         title.textContent = state.open;
         if (tabs) tabs.hidden = true;
-        host.innerHTML = '<div class="card"><p class="empty">لحظة…</p></div>';
+        host.innerHTML = '<div class="card"><div class="rowline"><span class="w">' + esc(iw.w) + '</span><span class="a">' + esc(iw.ar) + '</span>' +
+          (iw.ipa ? '<span class="d" dir="ltr">' + esc(iw.ipa) + '</span>' : '') + '</div>' +
+          '<p class="shardwait">التفاصيل لسه بتحمّل. <button type="button" class="replink" data-act="retry-shard">جرّب تاني</button></p></div>';
         return;
       }
       if (!e && PACK.version) { ensureShardFor(state.open); }
@@ -824,6 +832,12 @@
         title.textContent = state.open;
         if (tabs) tabs.hidden = true;
         host.innerHTML = '<div class="card"><p class="empty">لحظة…</p></div>';
+        return;
+      }
+      if (!e && navigator.onLine === false) {
+        title.textContent = state.open;
+        if (tabs) tabs.hidden = true;
+        host.innerHTML = '<div class="card"><p class="empty">«' + esc(state.open) + '» مش متاحة أوفلاين لسه. افتحها مرة والنت شغال وهتتحفظ.</p></div>';
         return;
       }
       if (!e) {
@@ -900,6 +914,7 @@
     if (state.open && state.open !== next) state.hist.push(state.open);
     state.view = 'dict';
     state.open = next;
+    state.openAt = Date.now();
     state.q = next;
     remember(next);
     rememberHit(next);
@@ -911,7 +926,7 @@
   function init() {
     var deep = '';
     try { deep = new URLSearchParams(window.location.search).get('w') || ''; } catch (e) {}
-    if (deep) { state.q = deep; document.getElementById('q').value = deep; state.open = deep; }
+    if (deep) { state.q = deep; document.getElementById('q').value = deep; state.open = deep; state.openAt = Date.now(); }
     try {
       var qEl = document.getElementById('q');
       if (qEl && !state.open && !state.q) { try { qEl.focus({ preventScroll: true }); } catch (e2) { qEl.focus(); } }
@@ -959,7 +974,8 @@
         render();
         return;
       }
-      if (t.getAttribute('data-act') === 'close-saved') { state.view = 'dict'; render(); }
+      if (t.getAttribute('data-act') === 'close-saved') { state.view = 'dict'; render(); return; }
+      if (t.getAttribute('data-act') === 'retry-shard') { state.openAt = 0; ensureShardFor(state.open, true); render(); return; }
     });
     document.addEventListener('click', function (ev) {
       var spk = ev.target.closest ? ev.target.closest('[data-speak]') : null;
