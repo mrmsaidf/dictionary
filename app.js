@@ -151,6 +151,8 @@
           PACK.index = j;
           PACK.byWord = {};
           PACK.words.forEach(function (x) { PACK.byWord[x.w] = x; });
+          WOD_POOL = null;
+          render();
           if (held !== PACK.version) { setActivePack(PACK.version); prunePacks(PACK.version); }
         });
       });
