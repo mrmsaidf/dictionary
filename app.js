@@ -825,6 +825,11 @@
         host.innerHTML = '<div class="card"><div class="rowline"><span class="w">' + esc(iw.w) + '</span><span class="a">' + esc(iw.ar) + '</span>' +
           (iw.ipa ? '<span class="d" dir="ltr">' + esc(iw.ipa) + '</span>' : '') + '</div>' +
           '<p class="shardwait">التفاصيل لسه بتحمّل. <button type="button" class="replink" data-act="retry-shard">جرّب تاني</button></p></div>';
+        // keep looking: the moment the shard lands, the full entry replaces this
+        if (PACK.shards[bucketOf(state.open)] === 'loading' && (shardTries[state.open] || 0) < 40) {
+          shardTries[state.open] = (shardTries[state.open] || 0) + 1;
+          setTimeout(function () { if (state.open) render(); }, 1500);
+        }
         return;
       }
       if (!e && PACK.version) { ensureShardFor(state.open); }
