@@ -173,6 +173,11 @@
             return { w: line.slice(0, k), ar: line.slice(k + 1), ipa: ipaArr[idx] || '' };
           });
           PACK.index = j;
+          PACK.altHead = {};
+          String(j.alts || '').split('\n').filter(Boolean).forEach(function (line) {
+            var k = line.indexOf('\t');
+            if (k > 0) PACK.altHead[line.slice(0, k).toLowerCase()] = line.slice(k + 1);
+          });
           PACK.byWord = {};
           PACK.words.forEach(function (x) { PACK.byWord[x.w] = x; });
           WOD_POOL = null;
@@ -323,6 +328,14 @@
     for (var i = 0; i < PACK.words.length; i += 1) { if (PACK.words[i].w === w) return true; }
     return !!(BY && BY[w]);
   }
+  function variantNoteFor(q, target) {
+    var t = norm(q);
+    if (!t || !target) return '';
+    if (PACK.altHead && PACK.altHead[t] && norm(target) === norm(PACK.altHead[t])) {
+      return '<p class="inflnote">«' + esc(String(q).trim()) + '» تُكتب كذلك «' + esc(target) + '»</p>';
+    }
+    return '';
+  }
   function inflectNoteFor(q, target) {
     var t = norm(q);
     if (!t || !target) return '';
@@ -359,6 +372,13 @@
         for (var m = 0; m < PACK.words.length; m += 1) {
           if (PACK.words[m].w === inf.head) { out.unshift({ e: { w: inf.head, ar: PACK.words[m].ar, ipa: PACK.words[m].ipa }, s: 99 }); break; }
         }
+      }
+    }
+    // a British or other variant spelling lands on the headword it belongs to
+    if (!out.length && PACK.altHead && PACK.altHead[en]) {
+      var hw = PACK.altHead[en];
+      for (var q2 = 0; q2 < PACK.words.length; q2 += 1) {
+        if (PACK.words[q2].w === hw) { out.push({ e: { w: hw, ar: PACK.words[q2].ar, ipa: PACK.words[q2].ipa }, s: 99 }); break; }
       }
     }
     // a one-letter slip should still find the word
@@ -819,7 +839,7 @@
         if (tabs) tabs.hidden = false;
         host.innerHTML = '<div class="card"><p class="dictname">Mr Mohamed Said Dictionary<span>قاموس محمد سعيد الناطق</span></p>' +
           '<div class="entrywrap"><aside class="rail">' + railHTML(e) + '</aside>' +
-          '<div class="entrymain">' + inflectNoteFor(state.typed, state.open) + entryHTML(e) + '</div></div></div>';
+          '<div class="entrymain">' + variantNoteFor(state.typed, state.open) + inflectNoteFor(state.typed, state.open) + entryHTML(e) + '</div></div></div>';
         return;
       }
     }
@@ -842,7 +862,7 @@
       var anyPrefix = false;
       for (var pi = 0; pi < rows.length; pi += 1) { if (norm(rows[pi].w).indexOf(typedNorm) === 0) { anyPrefix = true; break; } }
       var showNear = !exactHit && !anyPrefix;
-      html += inflectNoteFor(state.q, rows[0] && rows[0].w);
+      html += variantNoteFor(state.q, rows[0] && rows[0].w) + inflectNoteFor(state.q, rows[0] && rows[0].w);
       if (showNear) html += '<p class="nearlbl">أقرب الكلمات</p>';
       rows.slice(0, 60).forEach(function (e) {
         html += '<div class="rowline" data-open="' + esc(e.w) + '"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span>' +
