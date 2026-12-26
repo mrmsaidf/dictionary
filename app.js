@@ -357,8 +357,19 @@
       var inf = inflectOf(en);
       if (inf && hasWord(inf.head)) {
         for (var m = 0; m < PACK.words.length; m += 1) {
-          if (PACK.words[m].w === inf.head) { out.unshift({ e: { w: inf.head, ar: PACK.words[m].ar }, s: 99 }); break; }
+          if (PACK.words[m].w === inf.head) { out.unshift({ e: { w: inf.head, ar: PACK.words[m].ar, ipa: PACK.words[m].ipa }, s: 99 }); break; }
         }
+      }
+    }
+    // a one-letter slip should still find the word
+    if (!out.length && en.length > 2) {
+      var cap2 = en.length > 6 ? 2 : 1;
+      for (var t3 = 0; t3 < PACK.words.length; t3 += 1) {
+        var cw2 = norm(PACK.words[t3].w);
+        if (Math.abs(cw2.length - en.length) > 2) continue;
+        if (cw2.charAt(0) !== en.charAt(0)) continue;
+        var d3 = editDist(en, cw2, cap2);
+        if (d3 > 0 && d3 <= cap2) out.push({ e: { w: PACK.words[t3].w, ar: PACK.words[t3].ar, ipa: PACK.words[t3].ipa }, s: 40 - d3 * 10 });
       }
     }
     out.sort(function (x, y) { return y.s - x.s || (x.e.w < y.e.w ? -1 : 1); });
