@@ -564,6 +564,51 @@
     for (var i = 0; i < key.length; i += 1) h = (h * 31 + key.charCodeAt(i)) % 100003;
     return pool[h % pool.length];
   }
+  // what this student actually looks up, kept on the device only
+  var HITS_KEY = 'kgd-hits';
+  var STARTER = ['go', 'take', 'make', 'get', 'give', 'come', 'see', 'think', 'know', 'say', 'work', 'help'];
+  function hitsMap() {
+    try { return JSON.parse(window.localStorage.getItem(HITS_KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function rememberHit(w) {
+    var k = String(w || '').trim();
+    if (!k) return;
+    try {
+      var m = hitsMap();
+      m[k] = (m[k] || 0) + 1;
+      var keys = Object.keys(m);
+      if (keys.length > 120) {
+        keys.sort(function (a, b) { return m[a] - m[b]; });
+        for (var i = 0; i < keys.length - 120; i += 1) delete m[keys[i]];
+      }
+      window.localStorage.setItem(HITS_KEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+  function topWords() {
+    var m = hitsMap();
+    var rows = Object.keys(m).map(function (k) { return { w: k, n: m[k] }; });
+    rows.sort(function (a, b) { return b.n - a.n; });
+    rows = rows.slice(0, 8);
+    var seen = {};
+    rows.forEach(function (r) { seen[r.w] = 1; });
+    for (var i = 0; i < STARTER.length && rows.length < 6; i += 1) {
+      var w = STARTER[i];
+      if (seen[w]) continue;
+      if (PACK.byWord && !PACK.byWord[w]) continue;
+      seen[w] = 1;
+      rows.push({ w: w, n: 0 });
+    }
+    return rows;
+  }
+  function topHTML() {
+    var rows = topWords();
+    if (!rows.length) return '';
+    var out = '<p class="toplbl">الأكثر بحثًا</p><div class="toprow">';
+    rows.forEach(function (r) { out += '<button type="button" class="tapchip" data-open="' + esc(r.w) + '">' + esc(r.w) + '</button>'; });
+    out += '</div>';
+    return out;
+  }
+
   var RECENT_KEY = 'kgd-recent';
   function recentList() {
     try {
@@ -676,7 +721,7 @@
 
     if (!state.q.trim()) {
       title.textContent = 'Mr Mohamed Said';
-      host.innerHTML = '<div class="card emptycard">' + wordOfDayHTML() + recentHTML() + '</div>';
+      host.innerHTML = '<div class="card emptycard">' + wordOfDayHTML() + topHTML() + recentHTML() + '</div>';
       return;
     }
 
@@ -729,6 +774,7 @@
     state.open = next;
     state.q = next;
     remember(next);
+    rememberHit(next);
     document.getElementById('q').value = next;
     render();
     window.scrollTo({ top: 0, behavior: 'smooth' });

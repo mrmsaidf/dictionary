@@ -256,3 +256,8 @@ button{font:inherit}
 .sense .armean{margin:0 0 3px}
 .sense .armean b{font-size:20px}
 .sense .gloss{margin:0 0 8px;color:#4a5560}
+
+/* home: most searched words fill the space under the word of the day */
+.toplbl{margin:14px 0 7px;font-size:11.5px;color:var(--grey)}
+.toprow{display:flex;flex-wrap:wrap;gap:7px}
+.toprow .tapchip{font-family:"Source Serif 4",Georgia,serif;font-size:13px;padding:5px 11px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#0b4f8f;cursor:pointer}
