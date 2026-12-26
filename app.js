@@ -2,6 +2,120 @@
 (function () {
   'use strict';
   var DATA = window.KGD_DATA || [];
+
+  // ---- data pack: a small search index plus entry shards, bundled array as fallback
+  var PACK = { base: '', version: '', index: null, words: [], buckets: {}, shards: {}, entries: {} };
+  var PACK_KEY = 'kgd-active-pack';
+
+  function packBase() {
+    try {
+      if (typeof window.KGD_PACK_BASE === 'string' && window.KGD_PACK_BASE) {
+        return window.KGD_PACK_BASE.replace(/\/?$/, '/');
+      }
+    } catch (e) {}
+    return './';
+  }
+  function activePack() {
+    try { return window.localStorage.getItem(PACK_KEY) || ''; } catch (e) { return ''; }
+  }
+  function setActivePack(v) {
+    try { window.localStorage.setItem(PACK_KEY, v); } catch (e) {}
+  }
+  function fetchText(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.text();
+    });
+  }
+  function sha256Hex(text) {
+    if (!(window.crypto && window.crypto.subtle)) return Promise.resolve(null);
+    return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function bucketOf(w) {
+    var c = String(w || '').charAt(0).toLowerCase();
+    if (c >= 'a' && c <= 'z') return c;
+    if (c >= '0' && c <= '9') return '0';
+    return 'other';
+  }
+  function packFetch(rel) {
+    var base = PACK.base || packBase();
+    var url = base + rel;
+    // Inside the shell the pack lives on disk under KGD_PACK_BASE: read it there and
+    // never write a second copy. In the browser, Cache Storage holds the verified pack.
+    if (PACK.base && PACK.base !== './') return fetchText(url);
+    var cacheName = 'kgd-pack-' + (PACK.version || activePack());
+    if (window.caches && cacheName !== 'kgd-pack-') {
+      return window.caches.open(cacheName).then(function (c) {
+        return c.match(url).then(function (hit) {
+          if (hit) return hit.text();
+          return fetchText(url).then(function (t) { c.put(url, new Response(t)); return t; });
+        });
+      }).catch(function () { return fetchText(url); });
+    }
+    return fetchText(url);
+  }
+  function downloadPack(man) {
+    if (PACK.base && PACK.base !== './') return Promise.resolve();   // the shell owns the files
+    if (!window.caches) return Promise.resolve();
+    var cacheName = 'kgd-pack-' + man.packVersion;
+    var files = [man.files.index].concat(man.files.shards || []);
+    return window.caches.open(cacheName).then(function (c) {
+      var chain = Promise.resolve();
+      files.forEach(function (f) {
+        chain = chain.then(function () {
+          return fetchText((PACK.base || './') + f.path).then(function (text) {
+            return sha256Hex(text).then(function (h) {
+              if (h && f.sha256 && h !== f.sha256) throw new Error('hash ' + f.path);
+              return c.put((PACK.base || './') + f.path, new Response(text));
+            });
+          });
+        });
+      });
+      return chain;
+    });
+  }
+  function ensureShardFor(w) {
+    var b = bucketOf(w);
+    if (PACK.shards[b]) return;
+    var rel = PACK.buckets[b];
+    if (!rel) return;
+    PACK.shards[b] = 'loading';
+    packFetch(rel).then(function (t) {
+      JSON.parse(t).forEach(function (x) { PACK.entries[x.w] = x; });
+      PACK.shards[b] = true;
+      render();
+    }).catch(function () { PACK.shards[b] = false; });
+  }
+  function findEntry(w) {
+    if (PACK.entries[w]) return PACK.entries[w];
+    for (var i = 0; i < DATA.length; i += 1) { if (DATA[i].w === w) return DATA[i]; }
+    return null;
+  }
+  function initPack() {
+    PACK.base = packBase();
+    var held = activePack();
+    fetchText(PACK.base + 'pack/manifest.json?x=' + Date.now()).then(function (t) {
+      var man = JSON.parse(t);
+      if (!man || man.format !== 'kgdict-pack/1' || !man.files || !man.files.index) return null;
+      PACK.version = man.packVersion || '';
+      var work = held === PACK.version ? Promise.resolve() : downloadPack(man);
+      return work.then(function () {
+        return packFetch(man.files.index.path).then(function (idx) {
+          var j = JSON.parse(idx);
+          PACK.buckets = j.buckets || {};
+          PACK.words = String(j.words || '').split('\n').filter(Boolean).map(function (line) {
+            var k = line.indexOf('\t');
+            return { w: line.slice(0, k), ar: line.slice(k + 1) };
+          });
+          PACK.index = j;
+          if (held !== PACK.version) setActivePack(PACK.version);
+        });
+      });
+    }).catch(function () { /* bundled data keeps serving */ });
+  }
+
   var POS = { n: 'noun', v: 'verb', adj: 'adjective', adv: 'adverb', prep: 'preposition', conj: 'conjunction', pron: 'pronoun', phr: 'phrase' };
   var DOM = { teaching: 'تعليم', translation: 'ترجمة', search: 'بحث', science: 'علم', business: 'أعمال', law: 'قانون', medicine: 'طب', tech: 'تقنية' };
   var SAVE_KEY = 'kgd-saved-words';
@@ -73,7 +187,28 @@
     return prev[lb] > cap ? cap + 1 : prev[lb];
   }
 
+  function packResults() {
+    var q = state.q.trim();
+    if (!q) return [];
+    var en = norm(q), ar = normAr(q), out = [];
+    for (var i = 0; i < PACK.words.length; i += 1) {
+      var it = PACK.words[i], w = norm(it.w), score = 0;
+      if (w === en) score = 100;
+      else if (w.indexOf(en) === 0) score = 80;
+      else if (w.indexOf(en) !== -1) score = 60;
+      if (!score && ar.length > 1) {
+        var a = normAr(it.ar || '');
+        if (a === ar) score = 95;
+        else if (a.indexOf(ar) !== -1) score = 55;
+      }
+      if (score) out.push({ e: { w: it.w, ar: it.ar }, s: score });
+    }
+    out.sort(function (x, y) { return y.s - x.s || (x.e.w < y.e.w ? -1 : 1); });
+    return out.map(function (o) { return o.e; });
+  }
+
   function results() {
+    if (PACK.words.length) return packResults();
     var q = state.q.trim();
     if (!q) return [];
     var en = norm(q), ar = normAr(q), out = [];
@@ -402,8 +537,8 @@
     star.classList.toggle('on', state.open ? isSaved(state.open) : false);
 
     if (state.open) {
-      var e = null;
-      for (var i = 0; i < DATA.length; i += 1) { if (DATA[i].w === state.open) { e = DATA[i]; break; } }
+      var e = findEntry(state.open);
+      if (!e && PACK.version) { ensureShardFor(state.open); }
       if (!e) {
         title.textContent = state.open;
         if (tabs) tabs.hidden = true;
@@ -572,6 +707,7 @@
       else if (state.q.trim()) speak(state.q.trim(), 'us');
     });
     render();
+    initPack();
   }
 
   window.__reportWord = function () { reportWord(document.getElementById('q').value); };
