@@ -2,6 +2,40 @@
 (function () {
   'use strict';
   var DATA = window.KGD_DATA || [];
+  var BUNDLED = './data.js?v=' + (((document.querySelector && document.querySelector('meta[name=kgd-build]')) || {}).content || '');
+  var bundledLoading = false, warmedFull = false;
+
+  // The full array is no longer a script tag on the page: the pack serves the
+  // dictionary and the bundled file is only pulled in when the pack cannot.
+  function loadBundled(done) {
+    if (window.KGD_DATA && window.KGD_DATA.length) { DATA = window.KGD_DATA; if (done) done(); return; }
+    if (bundledLoading) { if (done) done(); return; }
+    bundledLoading = true;
+    var s = document.createElement('script');
+    s.src = BUNDLED;
+    s.onload = function () { bundledLoading = false; DATA = window.KGD_DATA || []; if (done) done(); render(); };
+    s.onerror = function () { bundledLoading = false; if (done) done(); };
+    document.head.appendChild(s);
+  }
+
+  // One quiet full copy for offline, only for someone actually using the
+  // dictionary, and never on a connection that looks metered or slow.
+  function warmFullData() {
+    if (warmedFull) return;
+    warmedFull = true;
+    try {
+      var c = navigator.connection;
+      if (!c) return;                                   // no signal at all: do not download
+      if (c.saveData) return;
+      var et = String(c.effectiveType || '');
+      if (et === 'slow-2g' || et === '2g' || et === '3g') return;
+    } catch (e) { return; }
+    try {
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ warm: BUNDLED });
+      }
+    } catch (e) {}
+  }
 
   // ---- data pack: a small search index plus entry shards, bundled array as fallback
   var PACK = { base: '', version: '', index: null, words: [], buckets: {}, shards: {}, entries: {} };
@@ -91,7 +125,7 @@
       JSON.parse(t).forEach(function (x) { PACK.entries[x.w] = x; });
       PACK.shards[b] = true;
       render();
-    }).catch(function () { PACK.shards[b] = false; });
+    }).catch(function () { PACK.shards[b] = false; loadBundled(function () { render(); }); });
   }
   function findEntry(w) {
     if (PACK.entries[w]) return PACK.entries[w];
@@ -115,10 +149,12 @@
             return { w: line.slice(0, k), ar: line.slice(k + 1) };
           });
           PACK.index = j;
+          PACK.byWord = {};
+          PACK.words.forEach(function (x) { PACK.byWord[x.w] = x; });
           if (held !== PACK.version) { setActivePack(PACK.version); prunePacks(PACK.version); }
         });
       });
-    }).catch(function () { /* bundled data keeps serving */ });
+    }).catch(function () { loadBundled(null); });
   }
 
   var POS = { n: 'noun', v: 'verb', adj: 'adjective', adv: 'adverb', prep: 'preposition', conj: 'conjunction', pron: 'pronoun', phr: 'phrase' };
@@ -449,6 +485,7 @@
       list.forEach(function (w) {
         var e = null;
         for (var i = 0; i < DATA.length; i += 1) { if (DATA[i].w === w) { e = DATA[i]; break; } }
+        if (!e && PACK.byWord) e = PACK.byWord[w] || null;
         if (!e) return;
         html += '<div class="sitem"><span class="w">' + esc(e.w) + '</span><span class="a">' + esc(e.ar) + '</span>';
         html += '<button class="open" type="button" data-open="' + esc(e.w) + '">افتح</button>';
@@ -465,6 +502,15 @@
   function wodPool() {
     if (WOD_POOL) return WOD_POOL;
     var out = [];
+    if (!DATA.length && PACK.words.length) {
+      for (var k = 0; k < PACK.words.length; k += 1) {
+        var p = PACK.words[k];
+        if (!p.w || !p.ar || p.w.length < 3 || p.w.indexOf(' ') !== -1) continue;
+        out.push({ w: p.w, ar: p.ar, ex: '' });
+      }
+      WOD_POOL = out.length ? out : null;
+      return WOD_POOL;
+    }
     for (var i = 0; i < DATA.length; i += 1) {
       var e = DATA[i];
       if (!e.def || !e.ar) continue;
@@ -519,7 +565,7 @@
     var out = '<p class="wodlabel">كلمة اليوم</p>';
     out += '<div class="wodrow"><button type="button" class="tapchip wodw" data-open="' + esc(e.w) + '">' + esc(e.w) + '</button>';
     out += '<span class="woda">' + esc(e.ar) + '</span></div>';
-    out += '<p class="wodex" dir="ltr">' + esc(e.ex) + '</p>';
+    if (e.ex) out += '<p class="wodex" dir="ltr">' + esc(e.ex) + '</p>';
     return out;
   }
 
@@ -553,6 +599,7 @@
       }
       else {
         title.textContent = e.w;
+        warmFullData();
         if (tabs) tabs.hidden = false;
         host.innerHTML = '<div class="card"><p class="dictname">Mr Mohamed Said Dictionary<span>قاموس محمد سعيد الناطق</span></p>' +
           '<div class="entrywrap"><aside class="rail">' + railHTML(e) + '</aside>' +

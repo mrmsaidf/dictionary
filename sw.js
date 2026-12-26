@@ -1,5 +1,5 @@
-const CACHE = 'kgd-v268';
-const VERSION = '268';
+const CACHE = 'kgd-v269';
+const VERSION = '269';
 const ASSETS = ['./', './index.html', './irregular.html', './app.js', './data.js', './manifest.webmanifest', './new/', './new/index.html', './new/app.js', './new/style.css', './qr-kids.png', './qr-big.png', './icon-192.png', './icon-512.png', './maskable-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -18,6 +18,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   // the page owns the data pack in its own cache: never keep a second copy here
   if (url.pathname.indexOf('/pack/') >= 0) return;
+  if (url.pathname.endsWith('/data.js')) {
+    event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+    return;
+  }
   const fresh = /\.(js|css|html|webmanifest)$/.test(url.pathname) || url.pathname.endsWith('/');
   if (fresh) {
     event.respondWith(
@@ -47,6 +51,18 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('message', (event) => {
   try {
+    if (event.data && event.data.warm) {
+      const url = event.data.warm;
+      event.waitUntil(
+        caches.open(CACHE).then((c) => c.match(url).then((hit) => {
+          if (hit) return null;
+          return fetch(url, { cache: 'no-store' }).then((res) => {
+            if (res && res.status === 200) return c.put(url, res);
+            return null;
+          });
+        })).catch(() => null)
+      );
+    }
     if (event.data && event.data.ping && event.ports && event.ports[0]) {
       event.ports[0].postMessage({ v: VERSION });
     }
