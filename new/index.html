@@ -5,20 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>قاموس مستر محمد سعيد</title>
 <meta name="robots" content="noindex" />
-<meta http-equiv="refresh" content="0; url=../" />
 <script>
-/* /new/ now lives at the site root. Keep the query string so ?app=1 and ?v= still reach the page. */
+/* /new/ now lives at the site root.
+   Served over http(s): forward to the root and keep the query string, so ?app=1 and ?v= survive.
+   Served from a bundled copy inside the app (file:): do not try a relative redirect, which would
+   point at the asset folder; open the live page with the same parameters instead. */
 (function () {
   try {
     var q = window.location.search || '', h = window.location.hash || '';
+    if (window.location.protocol === 'file:') {
+      var live = 'https://mrmsaidf.github.io/dictionary/' + q + h;
+      var a = document.getElementById('live');
+      if (a) a.setAttribute('href', live);
+      window.setTimeout(function () { window.location.replace(live); }, 400);
+      return;
+    }
     window.location.replace('../' + q + h);
   } catch (e) {}
 })();
 </script>
+<noscript><meta http-equiv="refresh" content="0; url=../" /></noscript>
 </head>
 <body>
-<p style="font-family:system-ui,sans-serif;text-align:center;padding:24px">
-<a href="../">قاموس مستر محمد سعيد</a>
+<p style="font-family:system-ui,sans-serif;text-align:center;padding:24px;line-height:2">
+<a id="live" href="https://mrmsaidf.github.io/dictionary/">قاموس مستر محمد سعيد</a>
 </p>
 </body>
 </html>
