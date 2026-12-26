@@ -56,25 +56,30 @@
     }
     return fetchText(url);
   }
+  // Only the search index is fetched up front (about 128 KB gzipped); entry shards
+  // arrive on demand and are kept in the same cache. The bundled array stays the
+  // offline fallback, so no visitor has to download the whole pack to read a word.
   function downloadPack(man) {
     if (PACK.base && PACK.base !== './') return Promise.resolve();   // the shell owns the files
     if (!window.caches) return Promise.resolve();
     var cacheName = 'kgd-pack-' + man.packVersion;
-    var files = [man.files.index].concat(man.files.shards || []);
+    var f = man.files.index;
     return window.caches.open(cacheName).then(function (c) {
-      var chain = Promise.resolve();
-      files.forEach(function (f) {
-        chain = chain.then(function () {
-          return fetchText((PACK.base || './') + f.path).then(function (text) {
-            return sha256Hex(text).then(function (h) {
-              if (h && f.sha256 && h !== f.sha256) throw new Error('hash ' + f.path);
-              return c.put((PACK.base || './') + f.path, new Response(text));
-            });
-          });
+      return fetchText((PACK.base || './') + f.path).then(function (text) {
+        return sha256Hex(text).then(function (h) {
+          if (h && f.sha256 && h !== f.sha256) throw new Error('hash ' + f.path);
+          return c.put((PACK.base || './') + f.path, new Response(text));
         });
       });
-      return chain;
     });
+  }
+  function prunePacks(keep) {
+    if (!window.caches || !window.caches.keys) return;
+    window.caches.keys().then(function (ks) {
+      ks.forEach(function (k) {
+        if (k.indexOf('kgd-pack-') === 0 && k !== 'kgd-pack-' + keep) window.caches.delete(k);
+      });
+    }).catch(function () {});
   }
   function ensureShardFor(w) {
     var b = bucketOf(w);
@@ -110,7 +115,7 @@
             return { w: line.slice(0, k), ar: line.slice(k + 1) };
           });
           PACK.index = j;
-          if (held !== PACK.version) setActivePack(PACK.version);
+          if (held !== PACK.version) { setActivePack(PACK.version); prunePacks(PACK.version); }
         });
       });
     }).catch(function () { /* bundled data keeps serving */ });
