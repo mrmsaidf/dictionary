@@ -1,47 +1,47 @@
 {
   "format": "kgdict-pack/1",
-  "packVersion": "2026.12.26.11",
+  "packVersion": "2026.12.26.12",
   "minShell": "2.2.0",
   "minWeb": 267,
-  "generated": "2026-12-26T14:47:31.102Z",
+  "generated": "2026-12-26T15:47:31.700Z",
   "counts": {
-    "entries": 12948,
+    "entries": 12968,
     "shards": 25
   },
   "files": {
     "index": {
       "path": "pack/index.json",
-      "bytes": 535636,
-      "sha256": "2e3729cf74b43249bc3ec2fc6fca06369fd22f97d24199975056ba5345b29c83"
+      "bytes": 536492,
+      "sha256": "f04d8ac48a6a94597f08646fc9b89c1bb11c0e47d9a6367071f6831d28f623e1"
     },
     "shards": [
       {
         "id": "a",
-        "entries": 866,
+        "entries": 878,
         "path": "pack/s/a.json",
-        "bytes": 481359,
-        "sha256": "3dfdb643a79379ea579be6f4fad72137ca80abafb20e99eb3581b34af38014c5"
+        "bytes": 485835,
+        "sha256": "d9fd32207bc093823e5231588c2549aef6c5bb118159f1aa1a0d947a68eee26f"
       },
       {
         "id": "b",
-        "entries": 712,
+        "entries": 715,
         "path": "pack/s/b.json",
-        "bytes": 378537,
-        "sha256": "2e73f5048fb67e52f270f0496b2e116989fa13d4f2e6723e023af38ee85b187a"
+        "bytes": 379549,
+        "sha256": "6fd556685636e759d03b47c2e4dcdaa289de4a1a1abbd250026628a07d3971da"
       },
       {
         "id": "c",
-        "entries": 1332,
+        "entries": 1334,
         "path": "pack/s/c.json",
-        "bytes": 744039,
-        "sha256": "5f4e2f46f53f94def7d0cbfc70f7131090d8086ab29430c30e5c4be76fa7b0fb"
+        "bytes": 744728,
+        "sha256": "053d8425c9ae43e1665cf8b012e9119aba5f1a49ed1caf49d1acfdeabea5015c"
       },
       {
         "id": "d",
-        "entries": 794,
+        "entries": 797,
         "path": "pack/s/d.json",
-        "bytes": 448692,
-        "sha256": "1c9e02249e269e219e2e72de96217d6f941307000fb0f2a84d6403cb6187a931"
+        "bytes": 449825,
+        "sha256": "10ed8a3a4ae30c09221b1c5900240a769a045dfe5c2e3ecd070ca66d6ef05efc"
       },
       {
         "id": "e",
