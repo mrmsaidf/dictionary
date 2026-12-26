@@ -279,5 +279,5 @@ main.sheet{flex:1 0 auto}
 @media (min-width:900px){
   .entrymain .pronrow{display:none}
   .fold > summary{cursor:default;pointer-events:none;border-bottom:1px solid var(--line)}
-  .fold summary::after{content:none}
+  .fold summary::after,.fold[open] summary::after{content:none}
 }
