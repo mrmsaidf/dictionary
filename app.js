@@ -579,6 +579,17 @@
     var tabs = document.querySelector('.tabs');
     if (tabs) tabs.hidden = true;
 
+    var aboutEl = document.getElementById('about');
+    var onAbout = state.view === 'about';
+    if (aboutEl) aboutEl.hidden = !onAbout;
+    host.hidden = onAbout;
+    if (onAbout) {
+      title.textContent = 'عن القاموس';
+      star.hidden = true;
+      notebook.classList.remove('on');
+      return;
+    }
+
     if (state.view === 'saved') {
       title.textContent = 'المحفوظة';
       star.hidden = true; notebook.classList.add('on');
@@ -686,6 +697,7 @@
       render();
     });
     document.getElementById('q').addEventListener('input', function (ev) {
+      state.view = 'dict';
       state.q = ev.target.value;
       state.open = '';
       state.hist = [];
@@ -726,6 +738,8 @@
         render();
       }
     });
+    var aboutOpen = document.getElementById('about-open');
+    if (aboutOpen) aboutOpen.addEventListener('click', function () { state.view = 'about'; render(); });
     document.getElementById('star').addEventListener('click', function () {
       if (!state.open) return;
       toggleSaved(state.open);
@@ -736,6 +750,7 @@
       render();
     });
     document.getElementById('back').addEventListener('click', function () {
+      if (state.view === 'about') { state.view = 'dict'; render(); return; }
       if (state.view === 'saved') { state.view = 'dict'; render(); return; }
       if (state.hist.length) {
         var prev = state.hist.pop();
