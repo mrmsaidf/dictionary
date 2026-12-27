@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>جارٍ التحميل…</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#eef2f7;color:#0e2a47;font-family:"Segoe UI","Noto Naskh Arabic",system-ui,sans-serif}
+  .box{background:#fff;border-radius:16px;padding:18px 22px;box-shadow:0 1px 3px rgba(14,42,71,.08);text-align:center}
+  p{margin:0;font-size:14px}
+  a{color:#0b4f8f}
+</style>
+</head>
+<body>
+<div class="box">
+  <p id="msg">جارٍ التحميل…</p>
+  <p><a id="manual" href="./dictionary.apk">لو التحميل مبدأش، دوس هنا</a></p>
+</div>
+<script>
+/* Download counter: the file itself cannot be counted on a static page, so the
+   click lands here first, this page records the download, then it hands the
+   visitor to the file. One download counts once: a retry or a reload within two
+   minutes is the same download and is not counted again. */
+(function () {
+  var q = {};
+  try { new URLSearchParams(location.search).forEach(function (v, k) { q[k] = v; }); } catch (e) {}
+  var kind = q.f === 'exe' ? 'exe' : 'apk';
+  var file = kind === 'exe' ? './dictionary-windows.zip' : './dictionary.apk';
+  document.getElementById('manual').setAttribute('href', file);
+  var done = false;
+  function go() {
+    if (done) return;
+    done = true;
+    location.replace(file);
+  }
+  var NS = 'kgdict-mohamed', base = 'https://abacus.jasoncameron.dev/hit/' + NS + '/';
+  var d = new Date();
+  var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  var stampKey = 'kgd-dl-' + kind;
+  var last = 0;
+  try { last = Number(sessionStorage.getItem(stampKey) || 0); } catch (e) {}
+  var now = Date.now();
+  if (now - last < 120000) { go(); return; }
+  try { sessionStorage.setItem(stampKey, String(now)); } catch (e) {}
+  setTimeout(go, 1200);
+  if (!window.fetch) { go(); return; }
+  Promise.all([
+    fetch(base + 'dl-' + kind + '-total', { cache: 'no-store' }).catch(function () {}),
+    fetch(base + 'dl-' + kind + '-' + day, { cache: 'no-store' }).catch(function () {})
+  ]).then(go, go);
+})();
+</script>
+</body>
+</html>

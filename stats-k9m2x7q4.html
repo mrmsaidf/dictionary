@@ -3,32 +3,49 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>عدد زيارات القاموس</title>
+<title>عدد زيارات القاموس وتحميلاته</title>
 <meta name="robots" content="noindex, nofollow" />
 <style>
   body{margin:0;padding:24px 16px;background:#eef2f7;color:#0e2a47;font-family:"Segoe UI","Noto Naskh Arabic",system-ui,sans-serif}
-  .box{max-width:420px;margin:0 auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 1px 3px rgba(14,42,71,.08)}
+  .box{max-width:460px;margin:0 auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 1px 3px rgba(14,42,71,.08)}
   h1{margin:0 0 14px;font-size:17px;font-weight:600}
+  h2{margin:18px 0 6px;font-size:13px;font-weight:600;color:#5b6572}
   .row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid #eef1f5}
   .row:last-of-type{border-bottom:0}
   .lbl{font-size:14px;color:#5b6572}
   .num{font-size:26px;font-weight:700;letter-spacing:.5px}
+  table{width:100%;border-collapse:collapse;margin-top:4px}
+  th,td{padding:7px 4px;font-size:12.5px;border-bottom:1px solid #eef1f5;text-align:center}
+  th{color:#5b6572;font-weight:600}
+  td.day{color:#5b6572}
   .foot{margin:14px 0 0;font-size:11.5px;color:#8b95a3;text-align:center}
   .err{color:#a4312a;font-size:13px}
 </style>
 </head>
 <body>
 <div class="box">
-  <h1>عدد زيارات القاموس</h1>
-  <div class="row"><span class="lbl">الزيارات كلها</span><span class="num" id="total">...</span></div>
-  <div class="row"><span class="lbl">زيارات النهاردة</span><span class="num" id="today">...</span></div>
+  <h1>زيارات القاموس وتحميلاته</h1>
+  <div class="row"><span class="lbl">الزيارات كلها</span><span class="num" id="v-total">...</span></div>
+  <div class="row"><span class="lbl">زيارات النهاردة</span><span class="num" id="v-today">...</span></div>
+  <div class="row"><span class="lbl">تحميلات أندرويد كلها</span><span class="num" id="a-total">...</span></div>
+  <div class="row"><span class="lbl">تحميلات أندرويد النهاردة</span><span class="num" id="a-today">...</span></div>
+  <div class="row"><span class="lbl">تحميلات ويندوز كلها</span><span class="num" id="w-total">...</span></div>
+  <div class="row"><span class="lbl">تحميلات ويندوز النهاردة</span><span class="num" id="w-today">...</span></div>
+  <h2>آخر ٧ أيام</h2>
+  <table>
+    <thead><tr><th>اليوم</th><th>زيارات</th><th>أندرويد</th><th>ويندوز</th></tr></thead>
+    <tbody id="days"></tbody>
+  </table>
   <p class="foot" id="foot"></p>
 </div>
 <script>
 (function () {
   var NS = 'kgdict-mohamed', base = 'https://abacus.jasoncameron.dev/get/' + NS + '/';
   var d = new Date();
-  var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  function dayKey(offset) {
+    var t = new Date(d.getFullYear(), d.getMonth(), d.getDate() - offset);
+    return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+  }
   function read(key) {
     return fetch(base + key + '?x=' + Date.now(), { cache: 'no-store' }).then(function (r) {
       if (r.status === 404) return 0;
@@ -36,16 +53,38 @@
       return r.json().then(function (j) { return j.value; });
     });
   }
-  Promise.all([read('visits-total'), read('d-' + day)]).then(function (v) {
-    document.getElementById('total').textContent = Number(v[0] || 0).toLocaleString('en-US');
-    document.getElementById('today').textContent = Number(v[1] || 0).toLocaleString('en-US');
+  var today = dayKey(0);
+  var week = [];
+  for (var i = 0; i < 7; i += 1) week.push(dayKey(i));
+  var jobs = [
+    read('visits-total'), read('d-' + today),
+    read('dl-apk-total'), read('dl-apk-' + today),
+    read('dl-exe-total'), read('dl-exe-' + today)
+  ];
+  week.forEach(function (day) {
+    jobs.push(read('d-' + day), read('dl-apk-' + day), read('dl-exe-' + day));
+  });
+  function setNum(id, v) { document.getElementById(id).textContent = Number(v || 0).toLocaleString('en-US'); }
+  Promise.all(jobs).then(function (v) {
+    setNum('v-total', v[0]); setNum('v-today', v[1]);
+    setNum('a-total', v[2]); setNum('a-today', v[3]);
+    setNum('w-total', v[4]); setNum('w-today', v[5]);
+    var rows = '';
+    week.forEach(function (day, i) {
+      var b = 6 + i * 3;
+      rows += '<tr><td class="day">' + day + '</td><td>' + Number(v[b] || 0).toLocaleString('en-US') +
+        '</td><td>' + Number(v[b + 1] || 0).toLocaleString('en-US') +
+        '</td><td>' + Number(v[b + 2] || 0).toLocaleString('en-US') + '</td></tr>';
+    });
+    document.getElementById('days').innerHTML = rows;
     document.getElementById('foot').textContent = 'آخر تحديث: ' + d.toLocaleString('ar-EG');
   }).catch(function (e) {
-    document.getElementById('total').textContent = '—';
-    document.getElementById('today').textContent = '—';
+    ['v-total', 'v-today', 'a-total', 'a-today', 'w-total', 'w-today'].forEach(function (id) {
+      document.getElementById(id).textContent = '—';
+    });
     var f = document.getElementById('foot');
     f.className = 'foot err';
-    f.textContent = 'مش قادر أقرأ العدد دلوقتي. جرّب تحديث الصفحة بعد شوية.';
+    f.textContent = 'مش قادر أقرأ الأرقام دلوقتي. جرّب تحديث الصفحة بعد شوية.';
   });
 })();
 </script>
