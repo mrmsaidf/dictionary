@@ -1,10 +1,10 @@
 {
- "version": "2.2.0",
- "url": "https://mrmsaidf.github.io/dictionary/MrMohamedSaidDictionary-2.2.0.exe",
- "sha256": "0f8415a1f96d80b0e5c8f9b3e6221492333dc24418e42a92b73d629653937f65",
+ "version": "2.2.1",
+ "url": "https://mrmsaidf.github.io/dictionary/MrMohamedSaidDictionary-2.2.1.exe",
+ "sha256": "c426939c09f366110191c0705430483abfe67d40acbb040c0f0195c10ac68d54",
  "size": 15808000,
  "minimumSupported": "2.1.6",
- "notes": "Mr Mohamed Said Dictionary 2.2.0",
+ "notes": "Mr Mohamed Said Dictionary 2.2.1 - right-click menu fixed",
  "apk": {
   "versionCode": 21,
   "versionName": "2.2.0",
