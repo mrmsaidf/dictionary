@@ -847,6 +847,16 @@
 
     if (state.open) {
       var e = findEntry(state.open);
+      // a British or other variant spelling opens the headword it belongs to,
+      // and the entry carries a note saying how the two spellings relate
+      if (!e && PACK.altHead && PACK.altHead[norm(state.open)]) {
+        var altHead = PACK.altHead[norm(state.open)];
+        if (PACK.byWord && PACK.byWord[altHead]) {
+          state.typed = state.typed || state.open;
+          state.open = altHead;
+          e = findEntry(altHead);
+        }
+      }
       // the index is the proof the word exists: while it is on its way, never
       // tell the student the word is missing
       var known = !!(PACK.byWord && PACK.byWord[state.open]);
