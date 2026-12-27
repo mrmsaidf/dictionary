@@ -1,5 +1,5 @@
-const CACHE = 'kgd-v318';
-const VERSION = '318';
+const CACHE = 'kgd-v319';
+const VERSION = '319';
 const ASSETS = ['./', './index.html', './irregular.html', './app.js', './data.js', './manifest.webmanifest', './new/', './new/index.html', './new/app.js', './new/style.css', './qr-kids.png', './qr-big.png', './icon-192.png', './icon-512.png', './maskable-512.png'];
 
 self.addEventListener('install', (event) => {
