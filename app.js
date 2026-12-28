@@ -197,6 +197,11 @@
             var k = line.indexOf('\t');
             if (k > 0) PACK.altHead[line.slice(0, k).toLowerCase()] = line.slice(k + 1);
           });
+          PACK.arHead = {};
+          String(j.arheads || '').split('\n').filter(Boolean).forEach(function (line) {
+            var k = line.indexOf('\t');
+            if (k > 0) PACK.arHead[line.slice(0, k)] = line.slice(k + 1);
+          });
           PACK.byWord = {};
           PACK.words.forEach(function (x) { PACK.byWord[x.w] = x; });
           WOD_POOL = null;
@@ -239,6 +244,7 @@
     if (!hasArabic(q)) return null;
     var t = normAr(q);
     if (!t) return null;
+    if (PACK.arHead && PACK.arHead[t] && PACK.byWord && PACK.byWord[PACK.arHead[t]]) return PACK.arHead[t];
     var exact = null, loose = null, looseCount = 0;
     for (var i = 0; i < PACK.words.length; i += 1) {
       var it = PACK.words[i], a = normAr(it.ar || '');
