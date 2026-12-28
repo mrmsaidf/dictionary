@@ -316,7 +316,25 @@
     further: 'far', furthest: 'far', farther: 'far', farthest: 'far'
   };
   var INFLECT_KIND = {
-    went: 'past', gone: 'pp', children: 'plural', better: 'comparative', best: 'superlative'
+    went: 'past', was: 'past', were: 'past', had: 'past', did: 'past', said: 'past',
+    made: 'past', took: 'past', came: 'past', saw: 'past', knew: 'past', got: 'past',
+    gave: 'past', found: 'past', thought: 'past', told: 'past', became: 'past', left: 'past',
+    felt: 'past', brought: 'past', began: 'past', kept: 'past', held: 'past', wrote: 'past',
+    stood: 'past', heard: 'past', meant: 'past', ran: 'past', paid: 'past', sat: 'past',
+    spoke: 'past', lay: 'past', led: 'past', grew: 'past', lost: 'past', fell: 'past',
+    sent: 'past', built: 'past', understood: 'past', drew: 'past', broke: 'past', spent: 'past',
+    rose: 'past', drove: 'past', bought: 'past', wore: 'past', chose: 'past', ate: 'past',
+    forgot: 'past', taught: 'past', caught: 'past', threw: 'past', slept: 'past', flew: 'past',
+    won: 'past', sold: 'past',
+    gone: 'pp', been: 'pp', done: 'pp', taken: 'pp', seen: 'pp', known: 'pp',
+    gotten: 'pp', given: 'pp', begun: 'pp', written: 'pp', spoken: 'pp', grown: 'pp',
+    fallen: 'pp', drawn: 'pp', broken: 'pp', risen: 'pp', driven: 'pp', worn: 'pp',
+    chosen: 'pp', eaten: 'pp', forgotten: 'pp', thrown: 'pp', flown: 'pp',
+    children: 'plural', men: 'plural', women: 'plural', people: 'plural', feet: 'plural', teeth: 'plural',
+    mice: 'plural', geese: 'plural',
+    better: 'comparative', worse: 'comparative', more: 'comparative', less: 'comparative', further: 'comparative', farther: 'comparative',
+    best: 'superlative', worst: 'superlative', most: 'superlative', least: 'superlative', furthest: 'superlative', farthest: 'superlative',
+    let: 'past', cut: 'past', met: 'past', put: 'past'
   };
 
   // Try the usual English endings when the word is not in the dictionary itself.
