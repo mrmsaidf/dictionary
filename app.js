@@ -1128,6 +1128,9 @@
       render();
     });
     document.getElementById('q').addEventListener('input', function (ev) {
+      // typing is proof of use: warm the offline copy now, because a new build
+      // replaces the service worker cache and the old copy goes with it
+      warmFullData();
       state.view = 'dict';
       state.typed = '';
       state.q = ev.target.value;
