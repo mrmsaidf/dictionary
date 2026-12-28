@@ -283,5 +283,5 @@ main.sheet{flex:1 0 auto}
 }
 
 /* Browse-by-letter: a quiet strip, no new colour, same chip as the rest */
-.letterrow{gap:4px}
-.letterchip{min-width:26px;padding:4px 0;font-size:12px;text-align:center;justify-content:center}
+.letterrow{gap:4px;direction:ltr;justify-content:flex-start}
+.letterchip{flex:0 0 auto;min-width:26px;padding:4px 0;font-size:12px;text-align:center;justify-content:center}
