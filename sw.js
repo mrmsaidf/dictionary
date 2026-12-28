@@ -1,12 +1,19 @@
-const CACHE = 'kgd-v345';
-const VERSION = '345';
+const CACHE = 'kgd-v346';
+const VERSION = '346';
 // The bundled snapshot is seven megabytes: precaching it in install made the whole
 // install flaky, and a failed install leaves the site with no offline shell at all.
 // It is cached on its first successful fetch instead, which is every page load.
 const ASSETS = ['./', './index.html', './irregular.html', './app.js', './manifest.webmanifest', './new/', './new/index.html', './new/app.js', './new/style.css', './qr-kids.png', './qr-big.png', './icon-192.png', './icon-512.png', './maskable-512.png'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // One asset that fails must not take the whole shell with it: cache what can be
+  // cached, then activate. addAll was all-or-nothing and left the site with no
+  // offline copy at all when a single request misbehaved.
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(ASSETS.map((u) => c.add(u).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', (event) => {
