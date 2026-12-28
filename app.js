@@ -1149,7 +1149,7 @@
       }
       var rp = ev.target.closest ? ev.target.closest('[data-report]') : null;
       if (rp) { reportWord(rp.getAttribute('data-report'), rp); return; }
-      var t = ev.target.closest ? ev.target.closest('[data-open],[data-remove],[data-act]') : null;
+      var t = ev.target.closest ? ev.target.closest('[data-open],[data-remove],[data-act],[data-letter]') : null;
       if (!t) return;
       if (t.hasAttribute('data-open')) { openWord(t.getAttribute('data-open')); return; }
       if (t.hasAttribute('data-remove')) {
