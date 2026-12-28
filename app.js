@@ -875,6 +875,16 @@
           e = findEntry(altHead);
         }
       }
+      // an inflected form typed or linked directly opens its headword, and the
+      // entry carries the note saying which form it is
+      if (!e && !(PACK.byWord && PACK.byWord[state.open])) {
+        var infOpen = inflectOf(state.open);
+        if (infOpen && infOpen.head && infOpen.head !== norm(state.open) && PACK.byWord && PACK.byWord[infOpen.head]) {
+          state.typed = state.typed || state.open;
+          state.open = infOpen.head;
+          e = findEntry(infOpen.head);
+        }
+      }
       // the index is the proof the word exists: while it is on its way, never
       // tell the student the word is missing
       var known = !!(PACK.byWord && PACK.byWord[state.open]);
