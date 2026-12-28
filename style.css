@@ -281,3 +281,7 @@ main.sheet{flex:1 0 auto}
   .fold > summary{cursor:default;pointer-events:none;border-bottom:1px solid var(--line)}
   .fold summary::after,.fold[open] summary::after{content:none}
 }
+
+/* Browse-by-letter: a quiet strip, no new colour, same chip as the rest */
+.letterrow{gap:4px}
+.letterchip{min-width:26px;padding:4px 0;font-size:12px;text-align:center;justify-content:center}

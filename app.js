@@ -854,6 +854,57 @@
     return out;
   }
 
+  function savedWordsHTML() {
+    var list = saved();
+    if (!list.length) return '';
+    var out = '<p class="recentlbl">الكلمات المحفوظة</p><div class="recentrow">';
+    for (var i = 0; i < list.length && i < 8; i += 1) {
+      out += '<button type="button" class="tapchip" data-open="' + esc(list[i]) + '">' + esc(list[i]) + '</button>';
+    }
+    out += '</div>';
+    return out;
+  }
+  var LETTERS = 'abcdefghijklmnopqrstuvwxyz'.split('');
+  function lettersHTML() {
+    var out = '<p class="recentlbl">اتصفح بالحروف</p><div class="recentrow letterrow">';
+    for (var i = 0; i < LETTERS.length; i += 1) {
+      out += '<button type="button" class="tapchip letterchip" data-letter="' + LETTERS[i] + '">' + LETTERS[i].toUpperCase() + '</button>';
+    }
+    out += '</div>';
+    return out;
+  }
+  // A letter opens a plain alphabetical list of the words under it, so the strip
+  // is a way into the dictionary and never a dead end.
+  function browseRows(letter, limit) {
+    var want = String(letter || '').toLowerCase(), out = [];
+    for (var i = 0; i < PACK.words.length; i += 1) {
+      var it = PACK.words[i];
+      if (String(it.w).charAt(0).toLowerCase() !== want) continue;
+      out.push(it);
+    }
+    out.sort(function (a, b) { return a.w.toLowerCase() < b.w.toLowerCase() ? -1 : a.w.toLowerCase() > b.w.toLowerCase() ? 1 : 0; });
+    return { rows: out.slice(0, limit), total: out.length };
+  }
+  function browseHTML() {
+    var letter = state.letter || 'a';
+    var limit = state.browseCount || 120;
+    var got = browseRows(letter, limit);
+    var out = '<div class="card"><p class="recentlbl">حرف ' + esc(letter.toUpperCase()) + '</p>';
+    if (!got.total) {
+      out += '<p class="empty">مفيش كلمات بحرف ' + esc(letter.toUpperCase()) + ' لسه.</p></div>';
+      return out;
+    }
+    got.rows.forEach(function (it) {
+      out += '<div class="rowline" data-open="' + esc(it.w) + '"><span class="w">' + esc(it.w) + '</span><span class="a">' + esc(it.ar) + '</span>' +
+        (it.ipa ? '<span class="d" dir="ltr">' + esc(it.ipa) + '</span>' : '') + '</div>';
+    });
+    if (got.total > got.rows.length) {
+      out += '<p class="reportinline"><button type="button" class="replink" data-act="more-letter">المزيد</button></p>';
+    }
+    out += '</div>';
+    return out;
+  }
+
   function wordOfDayHTML() {
     var e = wordOfDay();
     if (!e) return '<p class="empty">اكتب كلمة بالإنجليزية أو بالعربية في الصندوق أعلاه.</p>';
@@ -984,9 +1035,15 @@
       }
     }
 
+    if (state.view === 'browse') {
+      title.textContent = 'Mr Mohamed Said';
+      host.innerHTML = browseHTML();
+      return;
+    }
+
     if (!state.q.trim()) {
       title.textContent = 'Mr Mohamed Said';
-      host.innerHTML = '<div class="card emptycard">' + wordOfDayHTML() + topHTML() + recentHTML() + '</div>';
+      host.innerHTML = '<div class="card emptycard">' + wordOfDayHTML() + topHTML() + recentHTML() + savedWordsHTML() + lettersHTML() + '</div>';
       return;
     }
 
@@ -1102,6 +1159,8 @@
       }
       if (t.getAttribute('data-act') === 'close-saved') { state.view = 'dict'; render(); return; }
       if (t.getAttribute('data-act') === 'retry-shard') { state.openAt = 0; ensureShardFor(state.open, true); render(); return; }
+      if (t.getAttribute('data-act') === 'more-letter') { state.browseCount = (state.browseCount || 120) + 200; render(); return; }
+      if (t.hasAttribute('data-letter')) { state.letter = t.getAttribute('data-letter'); state.browseCount = 120; state.view = 'browse'; render(); return; }
     });
     document.addEventListener('click', function (ev) {
       var spk = ev.target.closest ? ev.target.closest('[data-speak]') : null;
@@ -1128,6 +1187,7 @@
     document.getElementById('back').addEventListener('click', function () {
       if (state.view === 'about') { state.view = 'dict'; render(); return; }
       if (state.view === 'saved') { state.view = 'dict'; render(); return; }
+      if (state.view === 'browse') { state.view = 'dict'; render(); return; }
       if (state.hist.length) {
         var prev = state.hist.pop();
         state.open = prev;
