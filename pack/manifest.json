@@ -1,9 +1,9 @@
 {
   "format": "kgdict-pack/1",
-  "packVersion": "2026.12.27.30",
+  "packVersion": "2026.12.27.31",
   "minShell": "2.2.0",
   "minWeb": 267,
-  "generated": "2026-12-28T03:49:37.113Z",
+  "generated": "2026-12-28T04:49:33.698Z",
   "counts": {
     "entries": 13672,
     "shards": 25
@@ -12,7 +12,7 @@
     "index": {
       "path": "pack/index.json",
       "bytes": 569334,
-      "sha256": "045f47aaaf9bfdafea20198226d71cb9da19db98681c87801e7575e452c4adc1"
+      "sha256": "04e195d0152ec5d1afe545ded0da8480652d6de05dc779b7a27892779748068d"
     },
     "shards": [
       {
