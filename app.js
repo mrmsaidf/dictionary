@@ -231,6 +231,32 @@
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
   }
 
+  // An Arabic word typed into the address bar opens the entry it glosses. The
+  // note under the headword says which English word they landed on, so the
+  // student is never silently moved to a different word.
+  function hasArabic(s) { return /[\u0600-\u06FF]/.test(String(s || '')); }
+  function arHeadFor(q) {
+    if (!hasArabic(q)) return null;
+    var t = normAr(q);
+    if (!t) return null;
+    var exact = null, loose = null, looseCount = 0;
+    for (var i = 0; i < PACK.words.length; i += 1) {
+      var it = PACK.words[i], a = normAr(it.ar || '');
+      if (!a) continue;
+      if (a === t) { if (!exact) exact = it.w; }
+      else if (t.length > 2 && a.indexOf(t) !== -1) { looseCount += 1; if (!loose) loose = it.w; }
+    }
+    return exact || (looseCount === 1 ? loose : null);
+  }
+  function arNoteFor(q, target) {
+    if (!target || !hasArabic(q)) return '';
+    var it = PACK.byWord && PACK.byWord[target];
+    if (!it) return '';
+    var t = normAr(q), a = normAr(it.ar || '');
+    if (!a || (a !== t && a.indexOf(t) === -1)) return '';
+    return '<p class="inflnote">«' + esc(String(q).trim()) + '» بتفتح على الكلمة الإنجليزية «' + esc(target) + '»</p>';
+  }
+
   function saved() {
     try { var raw = localStorage.getItem(SAVE_KEY); var arr = raw ? JSON.parse(raw) : []; return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
   }
@@ -885,6 +911,15 @@
           e = findEntry(infOpen.head);
         }
       }
+      // an Arabic word opens the entry it glosses, with the same visible note
+      if (!e && !(PACK.byWord && PACK.byWord[state.open]) && hasArabic(state.open)) {
+        var arHead = arHeadFor(state.open);
+        if (arHead && PACK.byWord && PACK.byWord[arHead]) {
+          state.typed = state.typed || state.open;
+          state.open = arHead;
+          e = findEntry(arHead);
+        }
+      }
       // the index is the proof the word exists: while it is on its way, never
       // tell the student the word is missing
       var known = !!(PACK.byWord && PACK.byWord[state.open]);
@@ -938,7 +973,7 @@
         if (tabs) tabs.hidden = false;
         host.innerHTML = '<div class="card">' +
           '<div class="entrywrap"><aside class="rail">' + railHTML(e) + '</aside>' +
-          '<div class="entrymain">' + variantNoteFor(state.typed, state.open) + inflectNoteFor(state.typed, state.open) + entryHTML(e) + '</div></div></div>';
+          '<div class="entrymain">' + variantNoteFor(state.typed, state.open) + inflectNoteFor(state.typed, state.open) + arNoteFor(state.typed, state.open) + entryHTML(e) + '</div></div></div>';
         return;
       }
     }
