@@ -668,6 +668,11 @@
         e.col.forEach(function (c) { out += '<div class="kv"><span class="en">' + tapChip(c.p, e.w) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
         out += '</div>';
       }
+      if (e.nsd && e.nsd.length) {
+        out += '<div class="block"><h3>الفرق عن المرادف</h3>';
+        e.nsd.forEach(function (c) { out += '<div class="kv"><span class="en">' + tapChip(c.p, e.w) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
+        out += '</div>';
+      }
       if (e.pre && e.pre.length) {
         out += '<div class="block"><h3>Prepositions</h3>';
         e.pre.forEach(function (c) { out += '<div class="kv"><span class="en">' + tapChip(c.p, e.w) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
