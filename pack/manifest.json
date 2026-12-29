@@ -1,18 +1,18 @@
 {
   "format": "kgdict-pack/1",
-  "packVersion": "2026.12.27.59",
+  "packVersion": "2026.12.27.60",
   "minShell": "2.2.0",
   "minWeb": 267,
-  "generated": "2026-12-29T14:51:04.155Z",
+  "generated": "2026-12-29T15:51:08.781Z",
   "counts": {
-    "entries": 14144,
+    "entries": 14166,
     "shards": 25
   },
   "files": {
     "index": {
       "path": "pack/index.json",
-      "bytes": 876859,
-      "sha256": "ff2161a051672f49b9bdf0b8068582bda0e01e6cc6fbf3e6d90ed2fb087508cd"
+      "bytes": 879189,
+      "sha256": "dbaa80cd9cbfd943822efb00d59159facb750e42561981df7b390d55f3b8ab32"
     },
     "shards": [
       {
@@ -73,10 +73,10 @@
       },
       {
         "id": "i",
-        "entries": 816,
+        "entries": 824,
         "path": "pack/s/i.json",
-        "bytes": 432793,
-        "sha256": "ebe40162df985237716655e13acdebb5a9465ed21d170b4e8f56e8b3ae80b030"
+        "bytes": 436396,
+        "sha256": "88c130c6eeffe1134152617b35b734d5f1039e8447cc7cd51bfb9485ecfda5c0"
       },
       {
         "id": "j",
@@ -115,10 +115,10 @@
       },
       {
         "id": "o",
-        "entries": 366,
+        "entries": 380,
         "path": "pack/s/o.json",
-        "bytes": 199105,
-        "sha256": "1252d97a089e287dbe4ae0e03f504f610bb06fbf0a19188c327769d8bbda2f19"
+        "bytes": 205287,
+        "sha256": "cf9849bdf10da1da048130dacf88597eba1d325b322290e1d47ae2167c9846d3"
       },
       {
         "id": "p",
