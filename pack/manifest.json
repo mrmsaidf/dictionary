@@ -1,33 +1,33 @@
 {
   "format": "kgdict-pack/1",
-  "packVersion": "2026.12.27.53",
+  "packVersion": "2026.12.27.54",
   "minShell": "2.2.0",
   "minWeb": 267,
-  "generated": "2026-12-29T09:50:50.021Z",
+  "generated": "2026-12-29T10:50:53.688Z",
   "counts": {
-    "entries": 14034,
+    "entries": 14056,
     "shards": 25
   },
   "files": {
     "index": {
       "path": "pack/index.json",
-      "bytes": 866982,
-      "sha256": "a4dad86c98d5fd404f77555072a332c7b9a8d55b773ffc04c485a96fe2aac87c"
+      "bytes": 869037,
+      "sha256": "e18ecb178cafd1ba22b59b06a5d6a747680a5b1f8433534b29c79e5cddc4219e"
     },
     "shards": [
       {
         "id": "a",
-        "entries": 948,
+        "entries": 952,
         "path": "pack/s/a.json",
-        "bytes": 515449,
-        "sha256": "64af847f5183272529a0ff9e88b41efb0c3480a017a1e0575b41c5c94030a95b"
+        "bytes": 517210,
+        "sha256": "8a9dad669ea0ada95ee838737c43f90c055d47b2ea0344e7d36988f3f24b9cee"
       },
       {
         "id": "b",
-        "entries": 750,
+        "entries": 752,
         "path": "pack/s/b.json",
-        "bytes": 394432,
-        "sha256": "9ee5e3ebe98a83c503b4c7c968f2c70b3ec06c166d325a3b43fd2bd03b4a3250"
+        "bytes": 395264,
+        "sha256": "0f1bb9affaa85ba5f0a3291327d2d6a7c78cdea9f1200c54ee97a26dc2fa7263"
       },
       {
         "id": "c",
@@ -52,10 +52,10 @@
       },
       {
         "id": "f",
-        "entries": 642,
+        "entries": 644,
         "path": "pack/s/f.json",
-        "bytes": 359489,
-        "sha256": "5d77c3465247b6953d40602d53f83568669117a9ce6830465495fc8ea06e0ca7"
+        "bytes": 360416,
+        "sha256": "c3bc0a5a95d57452c8644e4f85d5b7d61705299974b408b6b0134625c53425f9"
       },
       {
         "id": "g",
@@ -73,10 +73,10 @@
       },
       {
         "id": "i",
-        "entries": 748,
+        "entries": 756,
         "path": "pack/s/i.json",
-        "bytes": 404001,
-        "sha256": "e6ba2e19fb1224fb08319b8c7d51d88dff7bc8aae21a9a20da5a0532a662eab5"
+        "bytes": 407306,
+        "sha256": "96d97e723385b2d0cc686feae259e941d343ea6d801d121e965cc2675a34f157"
       },
       {
         "id": "j",
@@ -115,17 +115,17 @@
       },
       {
         "id": "o",
-        "entries": 346,
+        "entries": 348,
         "path": "pack/s/o.json",
-        "bytes": 190619,
-        "sha256": "5cf8c0d4a8805dba0a3788f7d06317a235d244231e6a4801b2be031df644e0c0"
+        "bytes": 191593,
+        "sha256": "6c7345ee6be542c7d5ac5213fc15e9d50973d9013fc6a302690de5e59d88cf2e"
       },
       {
         "id": "p",
-        "entries": 1086,
+        "entries": 1087,
         "path": "pack/s/p.json",
-        "bytes": 607901,
-        "sha256": "a1cbd52626ca0e52be5063620c89ff6bf8387af79ec4bfe9b5283a509ec2944c"
+        "bytes": 608326,
+        "sha256": "879f5404d893d752b206a27849a8102748c8e33c7262ca47e26f84777274d37c"
       },
       {
         "id": "q",
@@ -143,17 +143,17 @@
       },
       {
         "id": "s",
-        "entries": 1604,
+        "entries": 1605,
         "path": "pack/s/s.json",
-        "bytes": 911684,
-        "sha256": "22da2488eb0a4520ba9b83f747fcd59158e202c42ae67923a185d5534ff7dfa8"
+        "bytes": 912109,
+        "sha256": "b9779070ca7ec35a1fa76da2b118970d5817d6527ce84b5e051b77d7e7be4c98"
       },
       {
         "id": "t",
-        "entries": 725,
+        "entries": 726,
         "path": "pack/s/t.json",
-        "bytes": 393467,
-        "sha256": "d6b93b5ed37329c739911386415cc21878d711c61332c809dde1edf69e7acdb9"
+        "bytes": 393909,
+        "sha256": "13a231d3b522840e96ff8f7f0d7e05cb6172749086c8a63a64895330cc93d295"
       },
       {
         "id": "u",
@@ -171,10 +171,10 @@
       },
       {
         "id": "w",
-        "entries": 370,
+        "entries": 371,
         "path": "pack/s/w.json",
-        "bytes": 212506,
-        "sha256": "07f81054f7ee25ff80bac0feefe68ff1f6a9c535fc06dad94b62cc6778c7b818"
+        "bytes": 212889,
+        "sha256": "434ddb0ba73bd6a5dbe98b0d371b1f82c6a77aca6a4755d7a00ee3e9e57cdcd4"
       },
       {
         "id": "y",
