@@ -653,6 +653,11 @@
       out += '</div>';
     }
     if (tab === 'all' || tab === 'definition') out += senseBlock(e);
+      if (e.nsd && e.nsd.length) {
+        out += '<div class="block"><h3>الفرق عن المرادف</h3>';
+        e.nsd.forEach(function (c) { out += '<div class="kv"><span class="en">' + tapChip(c.p, e.w) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
+        out += '</div>';
+      }
 
     if (tab === 'all' || tab === 'definition') {
       if (e.nt && (e.nt.pat || e.nt.err || e.nt.reg)) {
@@ -666,11 +671,6 @@
       if (e.col && e.col.length) {
         out += '<div class="block"><h3>Collocations</h3>';
         e.col.forEach(function (c) { out += '<div class="kv"><span class="en">' + tapChip(c.p, e.w) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
-        out += '</div>';
-      }
-      if (e.nsd && e.nsd.length) {
-        out += '<div class="block"><h3>الفرق عن المرادف</h3>';
-        e.nsd.forEach(function (c) { out += '<div class="kv"><span class="en">' + tapChip(c.p, e.w) + '</span><span class="arl">' + esc(c.ar || '') + '</span></div>'; });
         out += '</div>';
       }
       if (e.pre && e.pre.length) {
