@@ -1,9 +1,9 @@
 {
   "format": "kgdict-pack/1",
-  "packVersion": "2027.01.01.15",
+  "packVersion": "2027.01.01.16",
   "minShell": "2.2.0",
   "minWeb": 267,
-  "generated": "2027-01-01T12:53:26.060Z",
+  "generated": "2027-01-01T13:00:44.487Z",
   "counts": {
     "entries": 14333,
     "shards": 25
@@ -12,7 +12,7 @@
     "index": {
       "path": "pack/index.json",
       "bytes": 891974,
-      "sha256": "bc0e399c94cda0defb36bbbb41d4523aac3d673489762c85f2ad8330f1f977fb"
+      "sha256": "9d610ac2d6bf63ebc6cf06dfba25b7ef288d83fdd4960c2fd2098923bd0e33a9"
     },
     "shards": [
       {
@@ -68,8 +68,8 @@
         "id": "h",
         "entries": 471,
         "path": "pack/s/h.json",
-        "bytes": 272748,
-        "sha256": "48d4bf361cf005679b4430caf158c746745aba011fb5b6353fc4396577d28b26"
+        "bytes": 272796,
+        "sha256": "f5039e8442dd8b933799eea51dc187e8e1ff0e6cd8ab91ef79b1b9d63c89ef44"
       },
       {
         "id": "i",
