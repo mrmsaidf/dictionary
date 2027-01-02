@@ -1,5 +1,5 @@
-const CACHE = 'kgd-v464';
-const VERSION = '464';
+const CACHE = 'kgd-v465';
+const VERSION = '465';
 // The bundled snapshot is seven megabytes: precaching it in install made the whole
 // install flaky, and a failed install leaves the site with no offline shell at all.
 // It is cached on its first successful fetch instead, which is every page load.
