@@ -1,9 +1,9 @@
 {
   "format": "kgdict-pack/1",
-  "packVersion": "2027.01.02.33",
+  "packVersion": "2027.01.02.34",
   "minShell": "2.2.0",
   "minWeb": 267,
-  "generated": "2027-01-02T05:53:27.897Z",
+  "generated": "2027-01-02T06:53:28.739Z",
   "counts": {
     "entries": 14333,
     "shards": 25
@@ -11,72 +11,72 @@
   "files": {
     "index": {
       "path": "pack/index.json",
-      "bytes": 890995,
-      "sha256": "6c64400c8fc1a45b1306b0795d13f21e40c667c592c293908c9b6cb76e38c384"
+      "bytes": 890798,
+      "sha256": "5647d77555a81f663e06c7d44947ba41ef2d4284e55dfb98ba30ca0206914cc9"
     },
     "shards": [
       {
         "id": "a",
         "entries": 1007,
         "path": "pack/s/a.json",
-        "bytes": 616926,
-        "sha256": "cab840dfcf07216b7531cc51dd382b5e1819a2a60a5e6bc3bd0b550a45d2c253"
+        "bytes": 618465,
+        "sha256": "fc5326148f78b448dd141983dd770c718081034fe95cffe47898712ca89710d7"
       },
       {
         "id": "b",
         "entries": 763,
         "path": "pack/s/b.json",
-        "bytes": 448828,
-        "sha256": "c795d0fe05262a5430ca338271d35a2bdd2b564eb892308474df69152de08847"
+        "bytes": 449704,
+        "sha256": "88849bd85d0f36598b497a0d497c1489f74e943526d00a0dc5702be42ed2042c"
       },
       {
         "id": "c",
         "entries": 1385,
         "path": "pack/s/c.json",
-        "bytes": 887486,
-        "sha256": "f261d6c3fbdec33e879329715058346ea24e4dd2a0bcf2cc671f13bd5fd94e86"
+        "bytes": 890010,
+        "sha256": "c37d3f8f399ede9c2d8b17b5ad07c608ab048361c005d63354c444edc672749b"
       },
       {
         "id": "d",
         "entries": 871,
         "path": "pack/s/d.json",
-        "bytes": 547447,
-        "sha256": "ada6cdc016e54ee0506dd9670e4d94f36ebce7509b25d0b8a80510c1c7d2fce3"
+        "bytes": 548553,
+        "sha256": "1ca5efa52b86548631630f60fb6b00598369cfb880dd53859b0206c21592a378"
       },
       {
         "id": "e",
         "entries": 609,
         "path": "pack/s/e.json",
-        "bytes": 403771,
-        "sha256": "2e955984548723bbeeab2b247c075eafca97df468c1bc89ecc7b95633528db78"
+        "bytes": 404173,
+        "sha256": "bd48b1f1990ec3bb1d74e09337193e160577a30036d36b16e219219d9e7f7859"
       },
       {
         "id": "f",
         "entries": 648,
         "path": "pack/s/f.json",
-        "bytes": 404396,
-        "sha256": "1527cdad0ff2fcb0fe7cc4cd5a72bfedd52f024b46956752faa657db2c07ea31"
+        "bytes": 404737,
+        "sha256": "22927480cf7f39bec0195622063dc970614e1800db96c511f65cbcac84a3c9eb"
       },
       {
         "id": "g",
         "entries": 415,
         "path": "pack/s/g.json",
-        "bytes": 247100,
-        "sha256": "a4c0771f69e70f8c660f15d1d0a0d68b160d6365d767a08c9a7351bf5b14ec97"
+        "bytes": 247301,
+        "sha256": "9f04832838a505a2d211746c4a3f6bddae822c11a1c2f66d11eeb423bcc03a29"
       },
       {
         "id": "h",
         "entries": 471,
         "path": "pack/s/h.json",
-        "bytes": 285020,
-        "sha256": "1c4d9e846097fece9412150dd732a58096eb6d6f52cf49c19fffcb0148ef364f"
+        "bytes": 285481,
+        "sha256": "34a3fe67bf4a9ac76fa9cef0b05110beebcebe26f4667441df6d44cbee3d4b15"
       },
       {
         "id": "i",
         "entries": 836,
         "path": "pack/s/i.json",
-        "bytes": 487007,
-        "sha256": "97a638417a648b56f2c2827820c1e52f39540acfe489fcc9d5af99b334075849"
+        "bytes": 487335,
+        "sha256": "dff03405177af079b63b854ca569c4c925d7c71ee9fe3272d453ae36541afc31"
       },
       {
         "id": "j",
@@ -96,22 +96,22 @@
         "id": "l",
         "entries": 472,
         "path": "pack/s/l.json",
-        "bytes": 296004,
-        "sha256": "7918acb43d31cc6c2b8e3bfa5525dd2569a90d6207ce84135dcdcc47a6e39f39"
+        "bytes": 296368,
+        "sha256": "fcb2e2630746164ade41018c70d09c7b23baf9ee6953f21387c8c7cf8bce8228"
       },
       {
         "id": "m",
         "entries": 695,
         "path": "pack/s/m.json",
-        "bytes": 409804,
-        "sha256": "c59e7bd7daf2324d767d2b32ec78af216722f3c137b209c4eb8ef876dc9963eb"
+        "bytes": 409813,
+        "sha256": "bdeeb40723b0b19e5220b510d768bea35c091f485835f9a8224fefb210192ba6"
       },
       {
         "id": "n",
         "entries": 290,
         "path": "pack/s/n.json",
-        "bytes": 166756,
-        "sha256": "fefb877bb3665e5d031c67149d3792128264f341a571f6530fa63e620cf57eaa"
+        "bytes": 167176,
+        "sha256": "426c37f9519acebe2d1b057b9417782056f3402cc09bcbc6b7ec5b37c6f8c320"
       },
       {
         "id": "o",
@@ -124,36 +124,36 @@
         "id": "p",
         "entries": 1097,
         "path": "pack/s/p.json",
-        "bytes": 702650,
-        "sha256": "84ee285cd42336a6676d3d9bcb8a45038d683b7220eae6f7db9ac6007ed6a3ba"
+        "bytes": 703020,
+        "sha256": "409b10450ef82d86ffb4eeb9484fc75a3c7c97a94d0c2392501939d586e8647e"
       },
       {
         "id": "q",
         "entries": 51,
         "path": "pack/s/q.json",
-        "bytes": 33323,
-        "sha256": "8b34fa7c2bca582e00a693c8b2ceb9c2ce21fc8e19e7646f32d75481ba4e79bc"
+        "bytes": 33904,
+        "sha256": "6e43f7f7c0e94971eac6da14ac40e6068360a6ececa4f6543e1ef064719f7629"
       },
       {
         "id": "r",
         "entries": 785,
         "path": "pack/s/r.json",
-        "bytes": 539030,
-        "sha256": "d2e0675ea3a04a6edfe14b258192236e1e37b677669388f8bb764733f606a379"
+        "bytes": 539575,
+        "sha256": "86c60938f2fa2cc8091711e12ff1b203db7776783253502b17ccd6044c07a301"
       },
       {
         "id": "s",
         "entries": 1614,
         "path": "pack/s/s.json",
-        "bytes": 1024156,
-        "sha256": "b74e795504bd0416bbbb3a2c4ba7bbed6ffb583c4998c9ac7362cc55ed7e857d"
+        "bytes": 1025285,
+        "sha256": "8d8992fc465fdc12dab86cd7a4daa5ec3621b77d4d0161d21cf231e0d8b4d04e"
       },
       {
         "id": "t",
         "entries": 733,
         "path": "pack/s/t.json",
-        "bytes": 454073,
-        "sha256": "649bbf40bd761c8b65b3dcff61359bd59e68c798cbc8e698bd29eca48c75194b"
+        "bytes": 455209,
+        "sha256": "06e43fd8ffa91f316ce74bd9a99f894077b3445b6c7cc675d1424d7fb44cf3b8"
       },
       {
         "id": "u",
@@ -166,15 +166,15 @@
         "id": "v",
         "entries": 227,
         "path": "pack/s/v.json",
-        "bytes": 134165,
-        "sha256": "51051b5100b20ea44972002db2194289afa2bd7948a4557cb7fd459b7ae711e4"
+        "bytes": 134374,
+        "sha256": "fff5c0ebf5101047856ac0dbc4e2c39e17a7fbefab0a04b0059794aa58b0c4b8"
       },
       {
         "id": "w",
         "entries": 371,
         "path": "pack/s/w.json",
-        "bytes": 234840,
-        "sha256": "f47af43d4039e334ac5b61a7f05807d3e9e447a6743093d03644ec4775f47e23"
+        "bytes": 235754,
+        "sha256": "3a253d6c2b4bc329181d44cfbb613a086073ba14c0260839b2d52bd60910d3cf"
       },
       {
         "id": "y",
